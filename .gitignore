@@ -1,0 +1,18 @@
+# ---- generated: never committed
+node_modules
+dist
+dev-dist
+scripts/.cache
+*.local
+.DS_Store
+test-results
+
+# ---- local only: stays on your PC, never goes to GitHub
+# GitHub only needs what builds, tests and publishes the app (src, public, tests, config files, the
+# README and its pictures). Everything below is for you while working on the app.
+#   Want one of these on GitHub after all? Delete its line here, then: git add <file> && git commit && git push
+docs/DEVELOPMENT.md
+docs/SETUP.md
+docs/plan.md
+scripts/
+my-places/
