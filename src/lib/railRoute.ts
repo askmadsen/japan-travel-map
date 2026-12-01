@@ -174,21 +174,38 @@ function dijkstra(g: Graph, sources: { key: Key; m: number }[], targets: { key: 
   return path.reverse();
 }
 
-/** Walking path along the streets from the free OpenStreetMap foot router (FOSSGIS). */
-export async function walkingPath(a: LatLng, b: LatLng): Promise<LatLng[]> {
-  const url = `https://routing.openstreetmap.de/routed-foot/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson&steps=false`;
+/**
+ * Walking paths along the streets from the free OpenStreetMap foot router (FOSSGIS).
+ *
+ * Without guide points the router also offers alternative routes (like Google Maps does), best first.
+ *
+ * @param via Guide points the path must pass, in order. They only steer the path; they are not kept.
+ */
+export async function walkingPaths(a: LatLng, b: LatLng, via: LatLng[] = []): Promise<LatLng[][]> {
+  const stops = [a, ...via, b].map((p) => `${p.lng},${p.lat}`).join(';');
+  const alt = via.length ? 'false' : 'true';
+  const url = `https://routing.openstreetmap.de/routed-foot/route/v1/driving/${stops}?overview=full&geometries=geojson&steps=false&alternatives=${alt}`;
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 15000);
   try {
     const res = await fetch(url, { signal: ctrl.signal });
     if (!res.ok) throw new Error(`the walking router answered ${res.status}`);
     const data = await res.json();
-    const coords: [number, number][] | undefined = data.routes?.[0]?.geometry?.coordinates;
-    if (!coords?.length) throw new Error('the walking router found no path');
-    return [a, ...coords.map(([lng, lat]) => ({ lat, lng })), b];
+    const routes: { geometry?: { coordinates?: [number, number][] } }[] = data.routes ?? [];
+    const paths = routes
+      .map((r) => r.geometry?.coordinates ?? [])
+      .filter((c) => c.length)
+      .map((c) => [a, ...c.map(([lng, lat]) => ({ lat, lng })), b]);
+    if (!paths.length) throw new Error('the walking router found no path');
+    return paths;
   } finally {
     clearTimeout(t);
   }
+}
+
+/** The best walking path (see {@link walkingPaths}). */
+export async function walkingPath(a: LatLng, b: LatLng, via: LatLng[] = []): Promise<LatLng[]> {
+  return (await walkingPaths(a, b, via))[0];
 }
 
 /** Jumps to an address: returns its position from OpenStreetMap's Nominatim (light use, one request). */

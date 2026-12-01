@@ -30,10 +30,12 @@
     if (!point) {
       const why = await whyNoGps(files);
       reading = false;
+      const f = files[0];
+      const what = `The app received “${f.name}” (${(f.size / 1048576).toFixed(1)} MB)`;
       app.notify(
         why === 'stripped'
-          ? 'The photo has no location when it reaches the app: your phone’s photo picker removes it for privacy (the photo itself still has it). Try picking it through the Files app, or place the pin yourself.'
-          : 'These photos have no location saved (screenshots and copies sent through chat apps lose it). Choose the spot on the map or enter coordinates.',
+          ? `${what} with its camera data but without the location: Android removes it when a photo is picked from Images, Recent or a gallery. In the file browser open ☰ → your phone’s storage → DCIM → Camera and pick it there, or place the pin yourself.`
+          : `${what}, and it has no camera data at all (screenshots and copies sent through chat apps lose it). Choose the spot on the map or enter coordinates.`,
         'error',
       );
       app.pendingFiles = files;

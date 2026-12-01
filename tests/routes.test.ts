@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeLine, encodeLine, lineLength, nearestOnLine } from '../src/lib/polyline';
+import { decodeLine, encodeLine, lineLength, nearestOnLine, orderGuides } from '../src/lib/polyline';
 import { railPath } from '../src/lib/railRoute';
 
 describe('polylines', () => {
@@ -37,5 +37,13 @@ describe('rail path from tile pieces', () => {
   it('goes through a waypoint (to pick the branch)', () => {
     const p = railPath([west, east, branch], { lat: 35, lng: 139.6 }, { lat: 35, lng: 139.62 }, [{ lat: 35.02, lng: 139.62 }])!;
     expect(lineLength(p)).toBeGreaterThan(5000);
+  });
+});
+
+describe('orderGuides', () => {
+  it('puts guide points in the order the line passes them', () => {
+    const line = [{ lat: 35, lng: 139 }, { lat: 35, lng: 139.01 }, { lat: 35, lng: 139.02 }];
+    const late = { lat: 35.0003, lng: 139.018 }, early = { lat: 34.9997, lng: 139.002 };
+    expect(orderGuides(line, [late, early])).toEqual([early, late]);
   });
 });

@@ -99,7 +99,12 @@
   function onMapClick(e: MapMouseEvent) {
     const map = mapRef.map!;
     const pt = { lat: e.lngLat.lat, lng: e.lngLat.lng };
-    if (app.mapTap) return app.mapTap(pt);
+    if (app.mapTap) {
+      // while drawing a route, a tap on one of your pins uses the pin's exact position
+      const pin = pinsShown ? map.queryRenderedFeatures(e.point, { layers: ['pins'] })[0] : undefined;
+      if (pin?.geometry.type === 'Point') return app.mapTap({ lat: pin.geometry.coordinates[1], lng: pin.geometry.coordinates[0] });
+      return app.mapTap(pt);
+    }
     const hits = map.queryRenderedFeatures(e.point, { layers: ['pins', 'clusters', 'pref-bubbles', 'graph-nodes', 'droute-photos'] });
     if (hits.length) return;
     if (app.selecting) return;
@@ -132,8 +137,8 @@
     app.tapPoint = app.tapPoint ? null : pt;
   }
 
-  /** Pins (and their groups and count bubbles) only in Pins mode, or in Visited Japan when the setting says so. */
-  const pinsShown = $derived(app.mode === 'map' || (app.mode === 'overview' && app.showPinsInOverview));
+  /** Pins (and their groups and count bubbles) only in Pins mode, in Visited Japan when the setting says so, and while a daily route is being drawn (to pick start and end). */
+  const pinsShown = $derived(app.mode === 'map' || (app.mode === 'overview' && app.showPinsInOverview) || (app.mode === 'routes' && !!app.routeDraft));
 
   // pins
   $effect(() => {

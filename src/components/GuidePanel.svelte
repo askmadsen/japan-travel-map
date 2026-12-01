@@ -119,7 +119,7 @@
       intro: 'A path you took often, like host family → station → train → school, drawn once and kept as lines.',
       steps: [
         '☰ → Daily routes → New route. Tap the start (zoom in: addresses are often only found to the block).',
-        'Walk: tap where the walk ends; the street path is drawn. Train: type the stations and line, then tap the station where you get off; the app follows the rails on the map.',
+        'Walk: tap where the walk ends; the street path is drawn. If several routes are found, pick the one you walk; if none is right, tap “Steer this walk” and tap the streets it should pass (or the far side of a crossing). Train: type the stations and line, then tap the station where you get off; the app follows the rails on the map.',
         'Indoor / by hand: for station tunnels or a building. Tap along the way, add a label like “36F”, press Finish part.',
         'Save it with a name and its trip. Add photos: with a location they land on the line by themselves.',
         'Routes show in Routes mode, and on the Pins map while their trip is ticked. They also work offline.',

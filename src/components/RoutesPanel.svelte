@@ -10,8 +10,9 @@
   import { fitPoints, loadedRailLines } from '../lib/map';
   import { formatDate } from '../lib/messages';
   import { formatDistance, readPhotoGps } from '../lib/travel';
-  import { decodeLine, encodeLine, lineLength, nearestOnLine } from '../lib/polyline';
-  import { railPath, walkingPath, findAddress } from '../lib/railRoute';
+  import { decodeLine, encodeLine, lineLength, nearestOnLine, orderGuides } from '../lib/polyline';
+  import { Marker } from 'maplibre-gl';
+  import { railPath, walkingPath, walkingPaths, findAddress } from '../lib/railRoute';
   import { processPhoto, blobUrl } from '../lib/photos';
   import type { LatLng } from '../lib/coords';
   import Sheet from './Sheet.svelte';
@@ -148,17 +149,104 @@
   /** the last train part, kept so "pick another line" can redo it through a waypoint */
   let lastTrain: { from: LatLng; to: LatLng } | null = null;
   let pickingVia = $state(false);
+  /** the last step of the builder: name, trip, save */
+  let saving = $state(false);
+  /** the walk just drawn can be steered: tap streets it should pass; they are shown only while steering and never saved */
+  let steer = $state<{ from: LatLng; to: LatLng; guides: Guide[]; options: LatLng[][]; pick: number } | null>(null);
+  /** a guide point: the path follows the streets to it, or (straight) goes in a straight line to it, e.g. over a crossing */
+  type Guide = { pt: LatLng; straight: boolean };
+  let guideStraight = $state(false);
+  const ALT_COLORS = ['#2563eb', '#ea580c', '#9333ea', '#0d9488'];
+  let steering = $state(false);
+
+  $effect(() => {
+    const map = mapRef.map;
+    if (!map || !steering || !steer) return;
+    const dots = steer.guides.map((g) => {
+      const el = document.createElement('div');
+      el.className = g.straight ? 'guide-dot straight' : 'guide-dot';
+      return new Marker({ element: el }).setLngLat([g.pt.lng, g.pt.lat]).addTo(map);
+    });
+    return () => dots.forEach((m) => m.remove());
+  });
+
+  // the other routes the router found, thin and in their own colour, under the chosen one
+  $effect(() => {
+    const map = mapRef.map;
+    const s = steer;
+    const show = !!map && !!s && s.options.length > 1 && !s.guides.length;
+    if (!map || !s || !show) return;
+    const data = {
+      type: 'FeatureCollection' as const,
+      features: s.options.map((o, i) => ({ type: 'Feature' as const, properties: { color: ALT_COLORS[i % ALT_COLORS.length] }, geometry: { type: 'LineString' as const, coordinates: o.map((p) => [p.lng, p.lat]) } })),
+    };
+    map.addSource('walk-alts', { type: 'geojson', data });
+    map.addLayer({ id: 'walk-alts', type: 'line', source: 'walk-alts', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 5, 'line-opacity': 0.75 } });
+    return () => {
+      if (map.getLayer('walk-alts')) map.removeLayer('walk-alts');
+      if (map.getSource('walk-alts')) map.removeSource('walk-alts');
+    };
+  });
+  function chooseOption(i: number) {
+    const d = app.routeDraft, s = steer;
+    const last = d?.parts[d.parts.length - 1];
+    if (!d || !s || last?.mode !== 'walk') return;
+    app.routeDraft = { ...d, parts: [...d.parts.slice(0, -1), { ...last, points: s.options[i] }] };
+    steer = { ...s, pick: i };
+  }
+
+  /** The walk from `from` to `to` through the guide points: streets between them, straight lines to the "straight" ones. */
+  async function composeWalk(from: LatLng, to: LatLng, guides: Guide[]): Promise<LatLng[]> {
+    const stops: Guide[] = [{ pt: from, straight: false }, ...guides, { pt: to, straight: false }];
+    const path: LatLng[] = [from];
+    let i = 1;
+    while (i < stops.length) {
+      if (stops[i].straight) {
+        path.push(stops[i].pt);
+        i++;
+        continue;
+      }
+      let j = i;
+      while (j + 1 < stops.length && !stops[j + 1].straight) j++;
+      const seg = await walkingPath(stops[i - 1].pt, stops[j].pt, stops.slice(i, j).map((s) => s.pt));
+      path.push(...seg.slice(1));
+      i = j + 1;
+    }
+    return path;
+  }
+
+  /** Redraws the last walking part through the guide points. */
+  async function reroute(guides: Guide[]) {
+    const d = app.routeDraft, s = steer;
+    const last = d?.parts[d.parts.length - 1];
+    if (!d || !s || last?.mode !== 'walk') return;
+    working = 'Finding the walking path…';
+    try {
+      const points = await composeWalk(s.from, s.to, orderGuides(last.points, guides, (g) => g.pt));
+      app.routeDraft = { ...d, parts: [...d.parts.slice(0, -1), { ...last, points }] };
+      steer = { ...s, guides, options: [], pick: 0 };
+    } catch (e) {
+      app.notify(`Could not steer the walk (${(e as Error).message}).`, 'error');
+    }
+    working = '';
+  }
+  const addGuide = (pt: LatLng) => steer && reroute([...steer.guides, { pt, straight: guideStraight }]);
+  const undoGuide = () => steer && steer.guides.length && reroute(steer.guides.slice(0, -1));
 
   function startBuilding() {
     building = true;
     openId = null;
     draftName = '';
     draftTrip = app.highlightedTripIds[0] ?? '';
-    tool = null;
+    tool = 'walk';
+    saving = false;
     app.routeDraft = { parts: [], tracing: [], cursor: null, color: WALK_COLOR };
     app.mapTap = onBuilderTap;
   }
   function stopBuilding() {
+    saving = false;
+    steer = null;
+    steering = false;
     building = false;
     tool = null;
     app.routeDraft = null;
@@ -184,6 +272,7 @@
       app.routeDraft = { ...d, cursor: pt };
       return;
     }
+    if (steering) return addGuide(pt);
     if (pickingVia && lastTrain) {
       pickingVia = false;
       await redoTrain(pt);
@@ -197,7 +286,9 @@
     if (tool === 'walk') {
       working = 'Finding the walking path…';
       try {
-        addPart({ mode: 'walk', points: await walkingPath(d.cursor, pt), label: '', color: d.color, stations: [] });
+        const options = await walkingPaths(d.cursor, pt);
+        addPart({ mode: 'walk', points: options[0], label: '', color: d.color, stations: [] });
+        steer = { from: d.cursor, to: pt, guides: [], options, pick: 0 };
       } catch (e) {
         app.notify(`No walking path (${(e as Error).message}). Draw this part by hand: tap along the way.`, 'error');
         tool = 'indoor';
@@ -240,6 +331,10 @@
 
   function addPart(part: NonNullable<typeof app.routeDraft>['parts'][number]) {
     const d = app.routeDraft!;
+    if (part.mode !== 'walk') steer = null;
+    steering = false;
+    // the usual next part: walk, then train, then walk again
+    tool = part.mode === 'walk' ? 'train' : 'walk';
     app.routeDraft = { ...d, parts: [...d.parts, part], tracing: [], cursor: part.points[part.points.length - 1] };
   }
   function finishTracing() {
@@ -251,6 +346,8 @@
   function undo() {
     const d = app.routeDraft;
     if (!d) return;
+    steer = null;
+    steering = false;
     if (d.tracing.length > 2) return (app.routeDraft = { ...d, tracing: d.tracing.slice(0, -1) });
     if (d.tracing.length) return (app.routeDraft = { ...d, tracing: [] });
     if (!d.parts.length) return (app.routeDraft = { ...d, cursor: null });
@@ -315,38 +412,73 @@
     </div>
   {:else if building && draft}
     {#if !draft.cursor}
-      <p class="step"><strong>1.</strong> Tap the <strong>start</strong> on the map, e.g. the house. Zoom in close: the address only finds the block.</p>
+      <p class="step"><strong>Tap the start</strong> on the map, e.g. the house. Your pins are shown: tap one to start exactly there.</p>
       <div class="row">
         <input class="input" bind:value={address} placeholder="Jump to an address (optional)" onkeydown={(e) => e.key === 'Enter' && jumpTo()} />
         <button class="btn" onclick={jumpTo} disabled={!!working}>Go</button>
       </div>
+    {:else if saving}
+      <h3>Save the route</h3>
+      <input class="input" bind:value={draftName} placeholder="Name, e.g. Host family → school" />
+      <select class="input" bind:value={draftTrip} aria-label="Trip">
+        <option value="">No trip yet</option>
+        {#each app.trips as t (t.id)}<option value={t.id}>{t.name}</option>{/each}
+      </select>
+      <div class="row">
+        <button class="btn" onclick={() => (saving = false)}>‹ Back</button>
+        <button class="btn primary" style="flex:1" onclick={saveRoute} disabled={!draft.parts.length}>Save route</button>
+      </div>
     {:else}
-      <p class="step"><strong>{draft.parts.length + 2}.</strong> How does the next part go?</p>
-      <div class="seg tools">
+      <div class="seg tools" role="tablist" aria-label="Next part">
         <button class:on={tool === 'walk'} onclick={() => (tool = 'walk')}><Icon name="walk" size={16} /> Walk</button>
         <button class:on={tool === 'train'} onclick={() => (tool = 'train')}><Icon name="route" size={16} /> Train</button>
-        <button class:on={tool === 'indoor'} onclick={() => (tool = 'indoor')}><Icon name="edit" size={16} /> Indoor / by hand</button>
+        <button class:on={tool === 'indoor'} onclick={() => (tool = 'indoor')}><Icon name="edit" size={16} /> Indoor</button>
       </div>
       {#if tool === 'walk'}
-        <p class="muted small">Tap where the walk ends (e.g. the station entrance). The street path is looked up online.</p>
+        <p class="muted small">Tap where the walk ends.</p>
       {:else if tool === 'train'}
         <div class="two">
           <input class="input" bind:value={fromStation} placeholder="From station" />
           <input class="input" bind:value={toStation} placeholder="To station" />
         </div>
-        <input class="input" bind:value={lineName} placeholder="Line name, e.g. Den-en-toshi Line" />
+        <input class="input" bind:value={lineName} placeholder="Line name, e.g. Yamanote Line" />
         <div class="colors">
           {#each LINE_COLORS as c (c)}<button class="swatch" class:on={lineColor === c} style:background={c} aria-label="Line colour {c}" onclick={() => (lineColor = c)}></button>{/each}
         </div>
-        <p class="muted small">Then tap the station where you get off. The app follows the rails of the map. If it took a parallel line, use "Pick another line".</p>
-      {:else if tool === 'indoor'}
+        <p class="muted small">Tap the station where you get off.</p>
+      {:else}
         <input class="input" bind:value={indoorLabel} placeholder="Label at the end (optional), e.g. 36F" />
-        <p class="muted small">Tap point after point along the way (station tunnels, inside a building), then press Finish part.</p>
+        <p class="muted small">Tap points along the way (tunnels, inside a building), then:</p>
         <button class="btn small primary" onclick={finishTracing} disabled={draft.tracing.length < 2}>Finish part</button>
       {/if}
     {/if}
     {#if working}<p class="busy">{working}</p>{/if}
     {#if pickingVia}<p class="busy">Tap a point on the right track…</p>{/if}
+    {#if steer && draft.parts[draft.parts.length - 1]?.mode === 'walk' && !saving}
+      {#if steering}
+        <div class="seg tools">
+          <button class:on={!guideStraight} onclick={() => (guideStraight = false)}>Follow streets to it</button>
+          <button class:on={guideStraight} onclick={() => (guideStraight = true)}>Straight to it (crossing)</button>
+        </div>
+        <p class="muted small">{guideStraight ? 'Tap the far side of the crossing: the path goes straight there.' : 'Tap a street the walk should pass, or the near side of a crossing.'} ({steer.guides.length} guide point{steer.guides.length === 1 ? '' : 's'})</p>
+        <div class="row">
+          <button class="btn small" onclick={undoGuide} disabled={!steer.guides.length || !!working}><Icon name="undo" size={15} /> Undo guide point</button>
+          <button class="btn small primary" onclick={() => (steering = false)}>Done steering</button>
+        </div>
+      {:else}
+        {#if steer.options.length > 1 && !steer.guides.length}
+          <p class="small"><strong>{steer.options.length} routes found.</strong> Which one do you walk?</p>
+          <div class="row">
+            {#each steer.options as o, i (i)}
+              <button class="btn small" class:primary={steer.pick === i} onclick={() => chooseOption(i)}>
+                <span class="swatch2" style:background={ALT_COLORS[i % ALT_COLORS.length]}></span>Route {i + 1} · {formatDistance(lineLength(o) / 1000)}
+              </button>
+            {/each}
+          </div>
+        {/if}
+        <div class="row"><button class="btn small" onclick={() => (steering = true)} disabled={!!working}>Steer this walk</button><span class="muted small">None of them? Tap the streets it should pass.</span></div>
+      {/if}
+    {/if}
 
     {#if draft.parts.length}
       <ol class="parts">
@@ -355,22 +487,15 @@
         {/each}
       </ol>
     {/if}
-    <div class="row">
-      <button class="btn small" onclick={undo} disabled={!draft.cursor}><Icon name="undo" size={15} /> Undo</button>
-      {#if draft.parts[draft.parts.length - 1]?.mode === 'train'}
-        <button class="btn small" onclick={() => (pickingVia = true)}>Pick another line</button>
-      {/if}
-    </div>
-    <h3>Save</h3>
-    <input class="input" bind:value={draftName} placeholder="Name, e.g. Host family → school" />
-    <select class="input" bind:value={draftTrip} aria-label="Trip">
-      <option value="">No trip yet</option>
-      {#each app.trips as t (t.id)}<option value={t.id}>{t.name}</option>{/each}
-    </select>
-    <div class="row">
-      <button class="btn" onclick={stopBuilding}>Cancel</button>
-      <button class="btn primary" style="flex:1" onclick={saveRoute} disabled={!draft.parts.length}>Save route</button>
-    </div>
+    {#if !saving}
+      <div class="row">
+        <button class="btn small" onclick={undo} disabled={!draft.cursor}><Icon name="undo" size={15} /> Undo</button>
+        {#if draft.parts[draft.parts.length - 1]?.mode === 'train'}
+          <button class="btn small" onclick={() => (pickingVia = true)}>Pick another line</button>
+        {/if}
+        <button class="btn small primary" style="margin-left:auto" onclick={() => (saving = true)} disabled={!draft.parts.length}>Finish route…</button>
+      </div>
+    {/if}
   {:else if open}
     {#if editing}
       <input class="input" bind:value={editing.name} placeholder="Name" />
@@ -461,4 +586,7 @@
   .thumbs button { padding: 0; aspect-ratio: 1; overflow: hidden; border-radius: 6px; }
   .thumbs img { width: 100%; height: 100%; object-fit: cover; }
   .big { width: 100%; max-height: 40vh; object-fit: contain; border-radius: 12px; background: #111; }
+  .swatch2 { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+  :global(.guide-dot.straight) { border-color: #ea580c; border-radius: 4px; }
+  :global(.guide-dot) { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid #2563eb; box-shadow: 0 1px 4px #0006; }
 </style>

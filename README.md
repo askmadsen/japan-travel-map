@@ -162,7 +162,7 @@ Tap the red **＋**. There are four ways to place a pin:
 </tr>
 </table>
 
-> **Tip, if the app says the photo has no location:** many phones remove the location when a photo is handed over through the built-in photo picker, even though the photo itself has it. Use **From a photo, via Files** and pick the photo from the *Pictures* or *DCIM* folder. On an iPhone, tap **Options** in the picker and switch **Location** on. Screenshots and photos received through chat apps never have a location.
+> **Tip, if the app says the photo has no location:** Android removes the location when a photo is picked from *Images*, *Recent* or a gallery app, even though the photo itself has it. Use **From a photo, via Files**, open the menu in the file browser, choose your phone's storage and pick the photo from **DCIM → Camera**. On an iPhone, tap **Options** in the picker and switch **Location** on. Screenshots and photos received through chat apps never have a location. The message in the app names the file it received and says whether the camera data was there, which tells you which case it is.
 
 ### ② to ④ Tap, location, coordinates
 
@@ -337,8 +337,21 @@ A **daily route** is a path you took again and again, for example *host family �
 <td align="center" width="50%"><img src="docs/images/daily-route.png" width="260" alt="Walk, train and indoor parts with two photos"></td>
 </tr>
 <tr>
-<td valign="top"><b>Drawing a route</b><br><b>☰ → Daily routes → New route</b>, tap the start, then add one part after the other. The panel lists the parts; <b>Undo</b> removes the last one.</td>
+<td valign="top"><b>Drawing a route</b><br><b>☰ → Daily routes → New route</b>, tap the start, then add one part after the other. Switch between <b>Walk</b>, <b>Train</b> and <b>Indoor</b> at the top of the panel; after a walk the app switches to Train, after a train back to Walk. <b>Undo</b> removes the last part; <b>Finish route…</b> asks for the name and trip.</td>
 <td valign="top"><b>The finished route</b><br>Dotted <b>walking</b> parts, a solid <b>train</b> part in the line's colour with a dot at each station, thin dashes for the <b>indoor</b> part, and photos on the line.</td>
+</tr>
+</table>
+
+**Not the way you walk? Choose or steer it**
+
+<table>
+<tr>
+<td align="center" width="50%"><img src="docs/images/route-alternatives.png" width="260" alt="Two walking routes found, choose one"></td>
+<td align="center" width="50%"><img src="docs/images/route-steer.png" width="260" alt="A guide point bends the walk through a street"></td>
+</tr>
+<tr>
+<td valign="top"><b>Several routes</b><br>The router often finds more than one way, like Google Maps. Each has its own colour and length: tap <b>Route 1</b>, <b>Route 2</b> to pick the one you really walk.</td>
+<td valign="top"><b>Steer it</b><br><b>Steer this walk</b>, then tap a street the walk should pass: the path bends through it. At a crossing the router missed, tap the near side with <b>Follow streets to it</b>, then the far side with <b>Straight to it</b>. The guide points only steer; the saved route keeps just the line.</td>
 </tr>
 </table>
 
@@ -346,11 +359,11 @@ A **daily route** is a path you took again and again, for example *host family �
 
 | Part | How to draw it |
 |---|---|
-| **Walk** | Tap where the walk ends. The street path is looked up for you (online, free OpenStreetMap service). |
+| **Walk** | Tap where the walk ends. The street path is looked up for you (online, free OpenStreetMap service). If several routes are found, **pick the one you walk**. If none is right, tap **Steer this walk** and tap the streets it should pass. |
 | **Train** | Type the stations and the line's name, pick its colour, tap the station where you get off. The app follows the **rail lines already in the map**. If it picked a parallel line, tap **Pick another line** and then a point on the right track. |
-| **Indoor / by hand** | For station tunnels or buildings. Tap point after point, give it a label such as **36F**, press **Finish part**. |
+| **Indoor** | For station tunnels or buildings. Tap point after point, give it a label such as **36F**, press **Finish part**. |
 
-**Start:** tap the house or hotel. You can type an address to jump there first, but addresses in Japan are often only found to the block, so zoom in and tap the exact spot. **Finish:** give the route a name, choose its **trip**, **Save**. Only the finished lines are kept, so a saved route shows offline too.
+**Start:** tap the house or hotel. **Your pins are shown while you draw**: tap one to start or end exactly on it. You can type an address to jump there first, but addresses in Japan are often only found to the block, so zoom in and tap the exact spot. **Finish:** tap **Finish route…**, give it a name, choose its **trip**, **Save route**. Only the finished lines are kept, so a saved route shows offline too.
 
 **Photos and display**
 

@@ -88,3 +88,9 @@ export function nearestOnLine(points: LatLng[], p: LatLng): { point: LatLng; off
   }
   return best;
 }
+
+/** Guide points in the order the line passes them (so the router visits them in the right order). */
+export function orderGuides<T>(line: LatLng[], guides: T[], at: (g: T) => LatLng = (g) => g as unknown as LatLng): T[] {
+  const along = (g: T) => nearestOnLine(line, at(g))?.alongM ?? 0;
+  return [...guides].sort((a, b) => along(a) - along(b));
+}
