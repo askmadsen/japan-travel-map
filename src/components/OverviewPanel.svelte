@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { app, areaStats } from '../lib/state.svelte';
+  import { app, areaStats, saveSetting } from '../lib/state.svelte';
   import { OV, redFor, fitArea } from '../lib/map';
   import { flyToPlace, mapRef } from '../lib/mapRef';
   import Sheet from './Sheet.svelte';
+  import ModeSwitch from './ModeSwitch.svelte';
   import type { Place } from '../lib/db';
 
   const idx = $derived(app.geo!.index);
@@ -41,9 +42,16 @@
     };
   });
 
+  /** A place from the list: back to Pins mode, fly there and open its card. */
   function open(p: Place) {
+    app.mode = 'map';
+    app.selectedArea = null;
     app.selectedId = p.id;
     flyToPlace(p.lat, p.lng, Math.max(mapRef.map?.getZoom() ?? 0, 12));
+  }
+  function togglePins() {
+    app.showPinsInOverview = !app.showPinsInOverview;
+    saveSetting('showPinsInOverview');
   }
   function selectArea(level: 'pref' | 'muni', code: string) {
     app.selectedArea = { level, code };
@@ -67,6 +75,7 @@
     </div>
   {/snippet}
 
+  <ModeSwitch inSheet />
   <div class="stats">
     <div class="stat" class:active={level === 'pref'}>
       <strong>{stats.prefVisited.size}<span> / {totalPrefs}</span></strong>
@@ -88,6 +97,7 @@
     <span><i style:background={OV.want}></i>Want to go</span>
     <span><i style:background={OV.none}></i>Not yet</span>
   </div>
+  <label class="pinsetting small"><input type="checkbox" checked={app.showPinsInOverview} onchange={togglePins} /> Show pins on top of the colours</label>
 
   {#if area}
     <div class="area">
@@ -222,6 +232,14 @@
     height: 12px;
     border-radius: 3px;
     flex: none;
+  }
+  .pinsetting {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-2);
+    margin: 4px 0;
+    cursor: pointer;
   }
   .hint {
     margin: 10px 0 4px;

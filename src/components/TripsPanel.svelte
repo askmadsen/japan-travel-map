@@ -5,11 +5,12 @@
 
 <script lang="ts">
   import { db, uid, deleteOther, type Trip } from '../lib/db';
-  import { app } from '../lib/state.svelte';
+  import { app, saveSetting } from '../lib/state.svelte';
   import { mapRef, flyToPlace } from '../lib/mapRef';
   import { fitPoints } from '../lib/map';
   import { formatDate } from '../lib/messages';
-  import { TRIP_COLORS, dayCount, routeLengthKm, formatDistance, suggestTrips, tripVisits } from '../lib/travel';
+  import { TRIP_COLORS, dayCount, routeLengthKm, formatDistance, suggestTrips, tripVisits, leastUsedColor } from '../lib/travel';
+  import { decodeLine, lineLength } from '../lib/polyline';
   import Sheet from './Sheet.svelte';
   import Icon from './Icon.svelte';
 
@@ -25,13 +26,23 @@
   const suggestions = $derived(suggestTrips(app.visits, app.trips).filter((s) => s.count >= 2).reverse().slice(0, 4));
   const open = $derived(app.trips.find((t) => t.id === openId) ?? null);
   const stops = $derived(open ? tripVisits(open, app.visits, app.places) : []);
+  const openRoutes = $derived(open ? app.routes.filter((r) => r.tripId === open.id) : []);
+  const ticked = (id: string) => app.highlightedTripIds.includes(id);
+  const allTicked = $derived(app.trips.length > 0 && app.trips.every((t) => ticked(t.id)));
 
-  $effect(() => {
-    if (open && !app.route) {
-      const pts = tripVisits(open, app.visits, app.places).map((s) => ({ lat: s.place.lat, lng: s.place.lng }));
-      app.route = { points: pts, color: open.color, dashed: false };
-    }
-  });
+  function setHighlight(ids: string[]) {
+    app.highlightedTripIds = ids;
+    saveSetting('highlightedTripIds');
+  }
+  function toggle(t: Trip) {
+    setHighlight(ticked(t.id) ? app.highlightedTripIds.filter((x) => x !== t.id) : [...app.highlightedTripIds, t.id]);
+  }
+  function toggleAll() {
+    setHighlight(allTicked ? [] : app.trips.map((t) => t.id));
+  }
+  function routeKm(r: (typeof app.routes)[number]) {
+    return formatDistance(r.parts.reduce((s, p) => s + lineLength(decodeLine(p.line)), 0) / 1000);
+  }
 
   function summary(t: Trip) {
     const sv = tripVisits(t, app.visits, app.places);
@@ -40,19 +51,19 @@
     return `${dayCount(t.from, t.to)} days · ${places} place${places === 1 ? '' : 's'} · ${prefs} prefecture${prefs === 1 ? '' : 's'}`;
   }
 
+  /** Opens a trip: it is highlighted (and stays highlighted after closing the panel) and the map shows it. */
   function show(t: Trip) {
     openId = t.id;
+    if (!ticked(t.id)) setHighlight([...app.highlightedTripIds, t.id]);
     const pts = tripVisits(t, app.visits, app.places).map((s) => ({ lat: s.place.lat, lng: s.place.lng }));
-    app.route = { points: pts, color: t.color, dashed: false };
     if (mapRef.map && pts.length) fitPoints(mapRef.map, pts);
   }
   function back() {
     openId = null;
-    app.route = null;
   }
   function startNew(from = '', to = '') {
     const year = (from || new Date().toISOString()).slice(0, 4);
-    edit = { id: uid(), name: from ? `Trip ${year}` : '', color: TRIP_COLORS[app.trips.length % TRIP_COLORS.length], from, to, updatedAt: 0 };
+    edit = { id: uid(), name: from ? `Trip ${year}` : '', color: leastUsedColor(app.trips), from, to, updatedAt: 0 };
     confirmDelete = false;
   }
   async function save() {
@@ -66,12 +77,13 @@
   }
   async function remove() {
     if (!edit) return;
-    await deleteOther('trip', edit.id);
+    const id = edit.id;
+    await deleteOther('trip', id);
+    setHighlight(app.highlightedTripIds.filter((x) => x !== id));
     edit = null;
     back();
   }
   function close() {
-    app.route = null;
     app.panel = 'none';
   }
 </script>
@@ -96,9 +108,13 @@
       <span>Route colour</span>
       <div class="colors">
         {#each TRIP_COLORS as c (c)}
-          <button class="swatch" class:on={edit.color === c} style:background={c} aria-label="Colour {c}" onclick={() => edit && (edit.color = c)}></button>
+          <button class="swatch" class:on={edit.color.toLowerCase() === c.toLowerCase()} style:background={c} aria-label="Colour {c}" onclick={() => edit && (edit.color = c)}></button>
         {/each}
+        <label class="own" title="Your own colour">
+          <input type="color" bind:value={edit.color} aria-label="Your own colour" />
+        </label>
       </div>
+      <span class="muted small">The eight colours are easy to tell apart, also with colour blindness. A new trip gets the one used least.</span>
     </div>
     <div class="row">
       <button class="btn" onclick={() => (edit = null)}>Cancel</button>
@@ -118,7 +134,17 @@
     <div class="row">
       <button class="btn small" onclick={back}>‹ All trips</button>
       <button class="btn small" onclick={() => open && (edit = { ...open })}><Icon name="edit" size={16} /> Edit</button>
+      <label class="btn small tick"><input type="checkbox" checked={ticked(open.id)} onchange={() => open && toggle(open)} /> Show on the map</label>
     </div>
+    {#if openRoutes.length}
+      <h3>Daily routes on this trip</h3>
+      {#each openRoutes as r (r.id)}
+        <button class="sugg" onclick={() => { app.mode = 'routes'; app.panel = 'none'; app.hiddenRouteIds = app.hiddenRouteIds.filter((x) => x !== r.id); }}>
+          <span><span class="dotc" style:background={r.color}></span> {r.name}</span><span class="muted small">{routeKm(r)} · {r.parts.length} part{r.parts.length === 1 ? '' : 's'} · tap to open in Routes</span>
+        </button>
+      {/each}
+      <h3>Stops</h3>
+    {/if}
     {#if !stops.length}
       <p class="muted">No visits between these dates yet.</p>
     {/if}
@@ -143,14 +169,21 @@
         </button>
       {/each}
     {/if}
-    {#if trips.length}<h3>Your trips</h3>{/if}
+    {#if trips.length}
+      <div class="listhead">
+        <h3>Your trips</h3>
+        <label class="tick"><input type="checkbox" checked={allTicked} onchange={toggleAll} /> All trips</label>
+      </div>
+      <p class="muted small">Tick trips to keep them on the map after closing this panel: as routes in Pins, as the network in Trip graph.</p>
+    {/if}
     <ul class="trips">
       {#each trips as t (t.id)}
         <li>
+          <input class="check" type="checkbox" checked={ticked(t.id)} onchange={() => toggle(t)} aria-label="Show {t.name} on the map" style:accent-color={t.color} />
           <button onclick={() => show(t)}>
             <span class="bar" style:background={t.color}></span>
             <span class="txt"><strong>{t.name}</strong><span class="muted small">{formatDate(t.from)} – {formatDate(t.to)}</span><span class="muted small">{summary(t)}</span></span>
-            <Icon name="route" size={18} />
+            <Icon name="chevron" size={18} />
           </button>
         </li>
       {/each}
@@ -168,6 +201,13 @@
   .trips, .stops { list-style: none; margin: 0; padding: 0; }
   .trips li + li, .stops li + li { border-top: 1px solid var(--line); }
   .trips button, .stops button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 4px; text-align: left; }
+  .trips li { display: flex; align-items: center; gap: 4px; }
+  .check { width: 22px; height: 22px; flex: none; }
+  .listhead { display: flex; align-items: center; justify-content: space-between; }
+  .tick { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+  .own { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px var(--line); display: grid; place-items: center; background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+  .own input { opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+  .dotc { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
   .bar { width: 6px; align-self: stretch; border-radius: 3px; flex: none; }
   .num { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; flex: none; }
   .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }

@@ -1,7 +1,8 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
   import { db, type Photo } from '../lib/db';
-  import { app } from '../lib/state.svelte';
+  import { app, saveSetting } from '../lib/state.svelte';
+  import Icon from './Icon.svelte';
   import { flyToPlace } from '../lib/mapRef';
   import { blobUrl } from '../lib/photos';
   import { formatDate } from '../lib/messages';
@@ -33,9 +34,13 @@
   const visits = $derived(
     app.visits
       .filter((v) => placeById.has(v.placeId) && (year === 'all' || v.date.startsWith(year)))
-      .sort((a, b) => b.date.localeCompare(a.date)),
+      .sort((a, b) => (app.visitSort === 'asc' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date))),
   );
-  /** visits grouped by month, newest first */
+  function flipSort() {
+    app.visitSort = app.visitSort === 'asc' ? 'desc' : 'asc';
+    saveSetting('visitSort');
+  }
+  /** visits grouped by month, in the chosen order */
   const months = $derived.by(() => {
     const out: { key: string; label: string; items: typeof visits }[] = [];
     for (const v of visits.slice(0, shownVisits)) {
@@ -75,6 +80,9 @@
       <button class:on={tab === 'timeline'} onclick={() => (tab = 'timeline')}>Timeline</button>
       <button class:on={tab === 'photos'} onclick={() => (tab = 'photos')}>Photo wall</button>
     </div>
+    {#if tab === 'timeline'}
+      <button class="btn small" onclick={flipSort}><Icon name="sort" size={15} /> {app.visitSort === 'asc' ? 'Oldest first' : 'Newest first'}</button>
+    {/if}
     <select class="input year" bind:value={year} aria-label="Year">
       <option value="all">All years</option>
       {#each years as y (y)}<option value={y}>{y}</option>{/each}

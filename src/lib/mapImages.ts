@@ -195,6 +195,85 @@ function drawStop(num: string, color: string): ImageData {
   return g.getImageData(0, 0, size + pad * 2, size + pad * 2);
 }
 
+/**
+ * Trip Graph node: a circle split into equal pie slices, one per trip colour, with thin white separators
+ * and a white outline. `ring` adds the thin grey ring of a stop that is also the city's centre.
+ */
+function drawNode(colors: string[], size: number, ring: boolean): ImageData {
+  const r = (size / 2) * PR;
+  const pad = 4 * PR;
+  const dim = Math.ceil(2 * r + 2 * pad);
+  const c = new OffscreenCanvas(dim, dim);
+  const g = c.getContext('2d')!;
+  const cx = dim / 2;
+  g.shadowColor = 'rgba(0,0,0,0.3)';
+  g.shadowBlur = 3 * PR;
+  g.beginPath();
+  g.arc(cx, cx, r, 0, Math.PI * 2);
+  g.fillStyle = '#ffffff';
+  g.fill();
+  g.shadowColor = 'transparent';
+  const inner = r - 2 * PR;
+  const n = Math.max(colors.length, 1);
+  for (let i = 0; i < n; i++) {
+    const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / n, a1 = a0 + (2 * Math.PI) / n;
+    g.beginPath();
+    g.moveTo(cx, cx);
+    g.arc(cx, cx, inner, a0, a1);
+    g.closePath();
+    g.fillStyle = colors[i] ?? '#9ca3af';
+    g.fill();
+  }
+  if (n > 1) {
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 1.5 * PR;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+      g.beginPath();
+      g.moveTo(cx, cx);
+      g.lineTo(cx + inner * Math.cos(a), cx + inner * Math.sin(a));
+      g.stroke();
+    }
+  }
+  if (ring) {
+    g.beginPath();
+    g.arc(cx, cx, r + 2 * PR, 0, Math.PI * 2);
+    g.strokeStyle = '#6b7280';
+    g.lineWidth = 2 * PR;
+    g.stroke();
+  }
+  return g.getImageData(0, 0, dim, dim);
+}
+
+/** A route photo pin: the thumbnail in a white rounded frame with a small pointer. Added once its thumbnail has loaded. */
+export async function addPhotoPin(map: MLMap, id: string, thumb: Blob) {
+  const key = `rp|${id}`;
+  if (map.hasImage(key)) return;
+  const bmp = await createImageBitmap(thumb);
+  const s = 40 * PR, border = 3 * PR, tip = 7 * PR;
+  const c = new OffscreenCanvas(s, s + tip);
+  const g = c.getContext('2d')!;
+  g.shadowColor = 'rgba(0,0,0,0.35)';
+  g.shadowBlur = 3 * PR;
+  g.fillStyle = '#ffffff';
+  g.beginPath();
+  g.roundRect(0, 0, s, s, 8 * PR);
+  g.moveTo(s / 2 - tip, s - 1);
+  g.lineTo(s / 2, s + tip - 1);
+  g.lineTo(s / 2 + tip, s - 1);
+  g.fill();
+  g.shadowColor = 'transparent';
+  // crop the thumbnail to a square
+  const side = Math.min(bmp.width, bmp.height);
+  g.save();
+  g.beginPath();
+  g.roundRect(border, border, s - 2 * border, s - 2 * border, 6 * PR);
+  g.clip();
+  g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, border, border, s - 2 * border, s - 2 * border);
+  g.restore();
+  if (!map.hasImage(key)) map.addImage(key, g.getImageData(0, 0, s, s + tip), { pixelRatio: PR });
+}
+
 /** Pins and cluster bubbles are drawn on demand, so the map needs no font downloads for them. */
 export function installImageFactory(map: MLMap) {
   const resolve = (id: string) => {
@@ -207,6 +286,9 @@ export function installImageFactory(map: MLMap) {
     else if (id.startsWith('stop|')) {
       const [, n, color] = id.split('|');
       img = drawStop(n, color);
+    } else if (id.startsWith('gn|')) {
+      const [, colors, size, ring] = id.split('|');
+      img = drawNode(colors.split(','), Number(size), ring === '1');
     } else if (id.startsWith('pb|')) {
       const [, n, v] = id.split('|');
       img = drawPrefBubble(n, v === '1');

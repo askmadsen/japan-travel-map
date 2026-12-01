@@ -25,7 +25,11 @@
   import ListsPanel from './components/ListsPanel.svelte';
   import PlansPanel from './components/PlansPanel.svelte';
   import GuidePanel from './components/GuidePanel.svelte';
+  import GraphPanel from './components/GraphPanel.svelte';
+  import RoutesPanel from './components/RoutesPanel.svelte';
   import Icon from './components/Icon.svelte';
+  import ModeSwitch from './components/ModeSwitch.svelte';
+  import { saveSetting, type Mode } from './lib/state.svelte';
   import { db, uid, getSetting } from './lib/db';
   import { REGIONS, nearestPlace, prefFirstVisit, formatDistance } from './lib/travel';
   import type { Place } from './lib/db';
@@ -104,11 +108,42 @@
     else app.notify(`🔴 New stamp: ${name} – ${now.size} of 47 prefectures`);
   });
 
-  // a trip or day-plan route only stays on the map while its panel (or a place from it) is open
+  // a day-plan route only stays on the map while its panel (or a place from it) is open;
+  // highlighted trips stay until their chip is cleared
   $effect(() => {
-    if (!app.selectedId && app.panel !== 'trips' && app.panel !== 'plans' && app.route) app.route = null;
+    if (!app.selectedId && app.panel !== 'plans' && !app.selecting && app.route) app.route = null;
   });
   const activeList = $derived(app.lists.find((l) => l.id === app.listFilter) ?? null);
+  const highlighted = $derived(app.trips.filter((t) => app.highlightedTripIds.includes(t.id)));
+  function clearHighlight() {
+    app.highlightedTripIds = [];
+    saveSetting('highlightedTripIds');
+  }
+
+  // ------------------------------------------------ "Add from map"
+  const selectingName = $derived.by(() => {
+    const s = app.selecting;
+    if (!s) return '';
+    return s.kind === 'plan' ? (app.plans.find((p) => p.id === s.id)?.name ?? '') : (app.lists.find((l) => l.id === s.id)?.name ?? '');
+  });
+  const selectingAdded = $derived.by(() => {
+    const s = app.selecting;
+    if (!s) return { added: 0, removed: 0 };
+    const before = (s.kind === 'plan' ? app.plans.find((p) => p.id === s.id)?.placeIds : app.lists.find((l) => l.id === s.id)?.placeIds) ?? [];
+    return { added: s.ids.filter((id) => !before.includes(id)).length, removed: before.filter((id) => !s.ids.includes(id)).length };
+  });
+  async function finishSelecting(save: boolean) {
+    const s = app.selecting;
+    app.selecting = null;
+    if (!s || !save) return;
+    const table = s.kind === 'plan' ? db.plans : db.lists;
+    const row = await table.get(s.id);
+    if (!row) return;
+    // places already in it keep their order; new ones follow in the order they were tapped
+    const ids = [...row.placeIds.filter((id) => s.ids.includes(id)), ...s.ids.filter((id) => !row.placeIds.includes(id))];
+    await table.update(s.id, { placeIds: ids, updatedAt: Date.now() });
+    app.notify(`${ids.length} place${ids.length === 1 ? '' : 's'} in ${row.name}`);
+  }
 
   const tapCheck = $derived(app.tapPoint && app.geo ? app.geo.index.check(app.tapPoint) : null);
 
@@ -160,19 +195,14 @@
     app.draft = { placeId: null, point: app.tapPoint };
     app.tapPoint = null;
   }
-  function setMode(m: 'map' | 'overview') {
+  function setMode(m: Mode) {
+    app.closeSheets();
     app.mode = m;
-    app.selectedArea = null;
-    if (m === 'overview') {
-      app.selectedId = null;
-      app.tapPoint = null;
-      if (mapRef.map) fitJapan(mapRef.map, Math.round(window.innerHeight * 0.46));
-    }
   }
 
   const bigSheet = $derived(!!(app.selectedId || app.draft || app.visitEdit || app.panel !== 'none'));
   const sheetOpen = $derived(
-    !!(app.selectedId || app.draft || app.visitEdit || app.panel !== 'none' || (app.mode === 'overview')),
+    !!(app.selectedId || app.draft || app.visitEdit || app.panel !== 'none' || app.mode === 'overview' || app.mode === 'graph' || app.mode === 'routes' || app.selecting),
   );
 </script>
 
@@ -202,6 +232,7 @@
           <button onclick={() => openPanel('timeline')}><Icon name="clock" /> Timeline & photos</button>
           <button onclick={() => openPanel('stats')}><Icon name="chart" /> Year in review</button>
           <button onclick={() => openPanel('stamps')}><Icon name="stamp" /> Stamp book</button>
+          <button onclick={() => { menuOpen = false; app.closeSheets(); setMode('routes'); }}><Icon name="walk" /> Daily routes</button>
           <div class="mhead">Organise</div>
           <button onclick={() => openPanel('lists')}><Icon name="list" /> Lists</button>
           <div class="msep"></div>
@@ -216,22 +247,35 @@
     </div>
   </div>
 
-  {#if app.mode === 'map'}
+  {#if app.mode === 'map' || app.mode === 'graph'}
     <div class="filters" class:hidden={sheetOpen && app.panel === 'search'}>
-      <div class="seg">
-        <button class:on={app.statusFilter === 'all'} onclick={() => (app.statusFilter = 'all')}>All</button>
-        <button class:on={app.statusFilter === 'visited'} onclick={() => (app.statusFilter = 'visited')}>
-          <span class="dot visited"></span>Visited
-        </button>
-        <button class:on={app.statusFilter === 'want'} onclick={() => (app.statusFilter = 'want')}>
-          <span class="dot want"></span>Want to go
-        </button>
-      </div>
-      {#if activeList}
-        <button class="listchip" onclick={() => (app.listFilter = null)} aria-label="Show all places again">
-          {activeList.emoji} {activeList.name} <span>✕</span>
-        </button>
+      {#if app.mode === 'map'}
+        <div class="seg">
+          <button class:on={app.statusFilter === 'all'} onclick={() => (app.statusFilter = 'all')}>All</button>
+          <button class:on={app.statusFilter === 'visited'} onclick={() => (app.statusFilter = 'visited')}>
+            <span class="dot visited"></span>Visited
+          </button>
+          <button class:on={app.statusFilter === 'want'} onclick={() => (app.statusFilter = 'want')}>
+            <span class="dot want"></span>Want to go
+          </button>
+        </div>
       {/if}
+      <div class="chiprow">
+        {#if activeList && app.mode === 'map'}
+          <button class="listchip" onclick={() => (app.listFilter = null)} aria-label="Show all places again">
+            {activeList.emoji} {activeList.name} <span>✕</span>
+          </button>
+        {/if}
+        {#if highlighted.length && app.panel !== 'trips'}
+          <span class="listchip tripchip">
+            <button class="chiplabel" onclick={() => openPanel('trips')}>
+              {#each highlighted.slice(0, 4) as t (t.id)}<i style:background={t.color}></i>{/each}
+              {highlighted.length === 1 ? highlighted[0].name : `${highlighted.length} trips`}
+            </button>
+            <button class="chipx" aria-label="Clear the trip highlight" onclick={clearHighlight}>✕</button>
+          </span>
+        {/if}
+      </div>
     </div>
   {/if}
 
@@ -246,10 +290,7 @@
 
   <!-- bottom: mode switch + add -->
   <div class="bottom" class:hidden={sheetOpen}>
-    <div class="seg mode">
-      <button class:on={app.mode === 'map'} onclick={() => setMode('map')}><Icon name="pin" size={16} /> Pins</button>
-      <button class:on={app.mode === 'overview'} onclick={() => setMode('overview')}><Icon name="layers" size={16} /> Visited Japan</button>
-    </div>
+    <ModeSwitch />
     <button class="fab" aria-label="Add place" onclick={() => openPanel('add')}><Icon name="plus" size={28} /></button>
   </div>
 
@@ -286,12 +327,23 @@
     </div>
   {/if}
 
-  {#if app.visitEdit}
+  {#if app.selecting}
+    <div class="selbar" role="region" aria-label="Add from map">
+      <div class="tap-info">
+        <strong>Tap pins to add them to {selectingName}</strong>
+        <span class="muted small">{app.selecting.ids.length} place{app.selecting.ids.length === 1 ? '' : 's'} selected{selectingAdded.added ? ` · ${selectingAdded.added} new` : ''}{selectingAdded.removed ? ` · ${selectingAdded.removed} removed` : ''}</span>
+      </div>
+      <button class="btn" onclick={() => finishSelecting(false)}>Cancel</button>
+      <button class="btn primary" onclick={() => finishSelecting(true)}>Done</button>
+    </div>
+  {:else if app.visitEdit}
     <VisitForm />
   {:else if app.draft}
     <PlaceForm />
   {:else if app.selectedId}
     <PlaceCard />
+  {:else if app.routePhotoId && app.mode !== 'routes'}
+    <RoutesPanel />
   {:else if app.panel === 'search'}
     <SearchPanel />
   {:else if app.panel === 'offline'}
@@ -318,8 +370,14 @@
     <PlansPanel />
   {:else if app.panel === 'guide'}
     <GuidePanel />
+  {:else if app.panel === 'routes'}
+    <RoutesPanel />
   {:else if app.mode === 'overview'}
     <OverviewPanel />
+  {:else if app.mode === 'graph'}
+    <GraphPanel />
+  {:else if app.mode === 'routes'}
+    <RoutesPanel />
   {/if}
 {/if}
 
@@ -509,13 +567,56 @@
     justify-content: space-between;
     pointer-events: none;
   }
-  .bottom > * {
+  .bottom > :global(*) {
     pointer-events: auto;
   }
-  .mode button {
+  .chiprow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .chiprow .listchip {
+    margin-left: 0;
+  }
+  .tripchip {
+    padding: 0;
+    gap: 0;
+  }
+  .tripchip button {
+    color: #fff;
+    font: inherit;
+    padding: 7px 10px 7px 12px;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
+  }
+  .tripchip .chipx {
+    padding: 7px 12px 7px 4px;
+    opacity: 0.7;
+  }
+  .tripchip i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid #fff;
+    margin-right: -2px;
+  }
+  .selbar {
+    position: fixed;
+    z-index: 21;
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--safe-bottom) + 16px);
+    margin: 0 auto;
+    max-width: 560px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 10px 10px 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
   .fab {
     width: 62px;
@@ -545,6 +646,9 @@
     gap: 12px;
     box-shadow: var(--shadow);
     white-space: nowrap;
+  }
+  .banner :global(.btn) {
+    color: var(--ink);
   }
   .tapbar {
     position: fixed;

@@ -4,6 +4,7 @@
   import { app } from '../lib/state.svelte';
   import { processPhoto, readTakenDate, blobUrl } from '../lib/photos';
   import { requestPersistence } from '../lib/offline';
+  import { sortByTaken } from '../lib/travel';
   import Sheet from './Sheet.svelte';
   import Icon from './Icon.svelte';
 
@@ -66,8 +67,10 @@
     await ensureVisit();
     requestPersistence();
     busy = { done: 0, total: files.length };
-    let order = photos.length ? Math.max(...photos.map((p) => p.sortOrder)) + 1 : 0;
+    const start = photos.length ? Math.max(...photos.map((p) => p.sortOrder)) + 1 : 0;
+    let order = start;
     let failed = 0;
+    const added: Photo[] = [];
     for (const f of files) {
       try {
         const p = await processPhoto(f);
@@ -85,6 +88,7 @@
           updatedAt: Date.now(),
         };
         await db.photos.put(photo);
+        added.push(photo);
         if (!coverId) {
           coverId = photo.id;
           await db.places.update(place.id, { coverPhotoId: photo.id, updatedAt: Date.now() });
@@ -94,8 +98,18 @@
       }
       busy = { done: busy!.done + 1, total: files.length };
     }
+    // the new photos go after the existing ones, in the order they were taken (not the order picked)
+    const now = Date.now();
+    for (const r of sortByTaken(added)) await db.photos.update(r.id, { sortOrder: start + r.sortOrder, updatedAt: now });
     busy = null;
     if (failed) app.notify(`${failed} photo${failed > 1 ? 's' : ''} could not be read.`, 'error');
+  }
+
+  /** Puts all photos of this visit back in the order they were taken. */
+  async function sortTaken() {
+    const now = Date.now();
+    for (const r of sortByTaken(photos)) await db.photos.update(r.id, { sortOrder: r.sortOrder, updatedAt: now });
+    app.notify('Photos sorted by the time they were taken');
   }
 
   async function setCaption(p: Photo, caption: string) {
@@ -171,6 +185,9 @@
     </button>
   </div>
 
+  {#if photos.length > 1}
+    <button class="btn small sortbtn" onclick={sortTaken} disabled={!!busy}><Icon name="clock" size={15} /> Sort by time taken</button>
+  {/if}
   <div class="grid">
     {#each photos as p, i (p.id)}
       <div class="ph">
@@ -210,6 +227,9 @@
 </Sheet>
 
 <style>
+  .sortbtn {
+    margin-bottom: 10px;
+  }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));

@@ -136,7 +136,10 @@
       {#if stops.length > 11}<p class="muted small">Google Maps takes at most 11 stops in one link; the rest are left out of the link.</p>{/if}
     {/if}
 
-    <label class="field"><span>Add a stop</span><input class="input" bind:value={query} placeholder="Type a place name (empty: your want-to-go places)" /></label>
+    <button class="btn block" onclick={() => { if (open) { app.selecting = { kind: 'plan', id: open.id, ids: [...open.placeIds] }; app.mode = 'map'; } }}>
+      <Icon name="tap" size={18} /> Add from map: tap the pins
+    </button>
+    <label class="field"><span>Or add a stop by name</span><input class="input" bind:value={query} placeholder="Type a place name (empty: your want-to-go places)" /></label>
     {#each candidates as p (p.id)}
       <button class="cand" onclick={() => { open && setIds([...open.placeIds, p.id]); query = ''; }}>
         <Icon name="plus" size={16} /> {p.title} <span class="muted small">{app.geo?.index.muniByCode.get(p.muniCode)?.en ?? ''}</span>

@@ -2,14 +2,29 @@
   import { onMount } from 'svelte';
   import { Marker, type MapMouseEvent, type GeoJSONSource } from 'maplibre-gl';
   import { app, areaStats } from '../lib/state.svelte';
-  import { createMap, placesToGeoJSON, setPlaces, setOverview, setSelectedArea, setPrefCounts, setTint, fitArea, setRoute } from '../lib/map';
+  import {
+    createMap, placesToGeoJSON, setPlaces, setOverview, setSelectedArea, setPrefCounts, setTint, fitArea,
+    setRoutes, setPinLayers, setSelection, setGraph, setDailyRoutes, type GraphDraw, type DrawnRoute,
+  } from '../lib/map';
   import { mapRef, flyToPlace } from '../lib/mapRef';
   import { checkMessage } from '../lib/messages';
+  import { tripVisits } from '../lib/travel';
+  import { overviewGraph, cityStops, cityCentroid, pickCityRoot, buildCityTree, selectCities } from '../lib/graph';
+  import { decodeLine } from '../lib/polyline';
+  import { addPhotoPin } from '../lib/mapImages';
+
+  /** From this zoom the Trip Graph shows each city's stops as a small tree instead of one node per city. */
+  const CITY_TREE_ZOOM = 11;
+  /** Trip Graph nodes closer than this many pixels are merged. */
+  const MERGE_PX = 34;
 
   let container: HTMLDivElement;
   let ready = $state(false);
+  let zoom = $state(5);
   let draftMarker: Marker | null = null;
   let tapMarker: Marker | null = null;
+  /** graph nodes on the map by key, to know what was tapped */
+  let graphKeys = new Map<string, { codes: string[]; tripIds: string[]; stopId?: string }>();
 
   onMount(() => {
     let disposed = false;
@@ -25,9 +40,17 @@
         const zoom = await src.getClusterExpansionZoom(f.properties.cluster_id);
         map.easeTo({ center: (f.geometry as GeoJSON.Point).coordinates as [number, number], zoom: zoom + 0.5 });
       });
+      zoom = map.getZoom();
+      map.on('zoomend', () => (zoom = Math.round(map.getZoom() * 2) / 2));
       map.on('click', 'pins', (e) => {
         const id = e.features?.[0]?.properties.id as string | undefined;
-        if (!id || app.pickingOnMap || app.draft) return;
+        if (!id || app.pickingOnMap || app.draft || app.mapTap) return;
+        if (app.selecting) {
+          // "Add from map": a tap toggles the pin in or out of the plan or list
+          const s = app.selecting;
+          app.selecting = { ...s, ids: s.ids.includes(id) ? s.ids.filter((x) => x !== id) : [...s.ids, id] };
+          return;
+        }
         app.tapPoint = null;
         app.panel = 'none';
         app.visitEdit = null;
@@ -47,9 +70,22 @@
           fitArea(map, app.geo!, 'pref', f.properties.p as string, true);
         }
       });
-      for (const layer of ['pins', 'clusters', 'pref-bubbles']) {
+      map.on('click', 'graph-nodes', (e) => {
+        const key = e.features?.[0]?.properties.key as string | undefined;
+        const node = key ? graphKeys.get(key) : undefined;
+        if (!node || app.mapTap) return;
+        app.selectedId = null;
+        app.panel = 'none';
+        app.graphNode = node;
+      });
+      map.on('click', 'droute-photos', (e) => {
+        const id = e.features?.[0]?.properties.id as string | undefined;
+        if (!id || app.mapTap) return;
+        app.routePhotoId = id;
+      });
+      for (const layer of ['pins', 'clusters', 'pref-bubbles', 'graph-nodes', 'droute-photos']) {
         map.on('mouseenter', layer, () => (map.getCanvas().style.cursor = 'pointer'));
-        map.on('mouseleave', layer, () => (map.getCanvas().style.cursor = ''));
+        map.on('mouseleave', layer, () => (map.getCanvas().style.cursor = app.mapTap ? 'crosshair' : ''));
       }
       map.on('click', onMapClick);
     });
@@ -62,9 +98,16 @@
 
   function onMapClick(e: MapMouseEvent) {
     const map = mapRef.map!;
-    const hits = map.queryRenderedFeatures(e.point, { layers: ['pins', 'clusters', 'pref-bubbles'] });
-    if (hits.length) return;
     const pt = { lat: e.lngLat.lat, lng: e.lngLat.lng };
+    if (app.mapTap) return app.mapTap(pt);
+    const hits = map.queryRenderedFeatures(e.point, { layers: ['pins', 'clusters', 'pref-bubbles', 'graph-nodes', 'droute-photos'] });
+    if (hits.length) return;
+    if (app.selecting) return;
+    if (app.mode === 'graph' || app.mode === 'routes') {
+      app.graphNode = null;
+      app.routePhotoId = null;
+      return;
+    }
 
     if (app.pickingOnMap) {
       const c = app.geo!.index.check(pt);
@@ -89,19 +132,134 @@
     app.tapPoint = app.tapPoint ? null : pt;
   }
 
+  /** Pins (and their groups and count bubbles) only in Pins mode, or in Visited Japan when the setting says so. */
+  const pinsShown = $derived(app.mode === 'map' || (app.mode === 'overview' && app.showPinsInOverview));
+
   // pins
   $effect(() => {
     if (!ready || !mapRef.map) return;
     const visible = (p: (typeof app.places)[number]) => app.visibleStatus(p);
     void app.statusFilter;
     setPlaces(mapRef.map, placesToGeoJSON(app.places, visible));
-    setPrefCounts(mapRef.map, app.geo!, app.places, visible);
+    // without bubbles the prefecture names go back to their normal place
+    setPrefCounts(mapRef.map, app.geo!, app.places, (p) => pinsShown && visible(p));
   });
 
-  // trip or day-plan route
+  /** trips highlighted in the Trips panel */
+  const highlighted = $derived(app.trips.filter((t) => app.highlightedTripIds.includes(t.id)));
+
+  // highlighted trips (Pins mode) and the open day plan, as numbered routes; pins only in Pins mode
   $effect(() => {
     if (!ready || !mapRef.map) return;
-    setRoute(mapRef.map, app.mode === 'map' ? app.route : null);
+    const lines = [];
+    if (app.mode === 'map') {
+      for (const t of highlighted) {
+        lines.push({ points: tripVisits(t, app.visits, app.places).map((s) => ({ lat: s.place.lat, lng: s.place.lng })), color: t.color, dashed: false });
+      }
+      if (app.route) lines.push(app.route);
+    }
+    const drawn = setRoutes(mapRef.map, lines);
+    setPinLayers(mapRef.map, pinsShown, !drawn && !app.selecting);
+  });
+
+  // "Add from map": rings around the selected pins
+  $effect(() => {
+    if (!ready || !mapRef.map) return;
+    const byId = new Map(app.places.map((p) => [p.id, p]));
+    const pts = (app.selecting?.ids ?? []).map((id) => byId.get(id)).filter((p) => !!p);
+    setSelection(mapRef.map, pts, app.selecting?.kind === 'list' ? '#1f2937' : '#2563eb');
+  });
+
+  // ---------------------------------------------------------------- Trip Graph
+  /** ticked trips; with none ticked the graph shows all trips */
+  const graphTrips = $derived(highlighted.length ? highlighted : app.trips);
+  $effect(() => {
+    if (!ready || !mapRef.map) return;
+    if (app.mode !== 'graph') {
+      graphKeys = new Map();
+      setGraph(mapRef.map, null);
+      return;
+    }
+    const color = new Map(app.trips.map((t) => [t.id, t.color]));
+    const colorsOf = (ids: string[]) => ids.map((id) => color.get(id) ?? '#9ca3af');
+    const name = (code: string) => app.geo?.index.muniByCode.get(code)?.en ?? code;
+    const keys = new Map<string, { codes: string[]; tripIds: string[]; stopId?: string }>();
+    const draw: GraphDraw = { nodes: [], lines: [] };
+    const order = [...graphTrips].sort((a, b) => a.from.localeCompare(b.from)).map((t) => t.id);
+    if (zoom < CITY_TREE_ZOOM) {
+      const g = overviewGraph(graphTrips, app.visits, app.places, { zoom, mergePx: app.cityMerging ? MERGE_PX : null, upTo: app.graphUpTo });
+      for (const e of g.edges) draw.lines.push({ a: e.a, b: e.b, color: color.get(e.tripId) ?? '#9ca3af' });
+      for (const n of g.nodes) {
+        const key = n.codes.join(',');
+        keys.set(key, { codes: n.codes, tripIds: n.tripIds });
+        draw.nodes.push({
+          ...n, key, ring: false,
+          colors: colorsOf(n.tripIds),
+          size: Math.min(16 + 4 * (n.tripIds.length - 1), 34),
+          label: n.codes.length > 1 ? `${name(n.codes[0])} area` : name(n.codes[0]),
+        });
+      }
+    } else {
+      // city view: every city of the ticked trips as a small tree from its centre
+      const mPerPx = (40075016 * Math.cos((35 * Math.PI) / 180)) / (512 * 2 ** zoom);
+      for (const city of selectCities(graphTrips, app.visits, app.places, app.graphUpTo)) {
+        const code = city.codes[0];
+        const stops = cityStops(code, graphTrips, app.visits, app.places, app.graphUpTo);
+        const centre = cityCentroid(code, app.places) ?? city;
+        const root = pickCityRoot(stops, centre, 20 * mPerPx);
+        for (const e of buildCityTree(stops, root, order)) draw.lines.push({ a: e.a, b: e.b, color: color.get(e.tripId) ?? '#9ca3af' });
+        if (!root.stop) {
+          const key = `c:${code}`;
+          keys.set(key, { codes: [code], tripIds: city.tripIds });
+          draw.nodes.push({ ...root.at, key, colors: ['#9ca3af'], size: 12, ring: false, label: name(code) });
+        }
+        for (const s of stops) {
+          const key = `s:${s.id}`;
+          keys.set(key, { codes: [code], tripIds: s.tripIds, stopId: s.id });
+          const isRoot = root.stop === s;
+          draw.nodes.push({
+            lat: s.lat, lng: s.lng, key, ring: isRoot,
+            colors: colorsOf(s.tripIds),
+            size: Math.min(14 + 3 * (s.visits - 1), 26),
+            label: `${s.title}${s.visits > 1 ? ` · ${s.visits} visits` : ''}${isRoot ? ` (${name(code)} centre)` : ''}`,
+          });
+        }
+      }
+    }
+    graphKeys = keys;
+    setGraph(mapRef.map, draw);
+  });
+
+  // ---------------------------------------------------------------- daily routes
+  /** routes shown: all (not switched off) in Routes mode; in Pins mode the ones of highlighted trips */
+  const shownRoutes = $derived(
+    app.mode === 'routes'
+      ? app.routes.filter((r) => !app.hiddenRouteIds.includes(r.id))
+      : app.mode === 'map'
+        ? app.routes.filter((r) => r.tripId && app.highlightedTripIds.includes(r.tripId))
+        : [],
+  );
+  let photoPinsReady = $state(0);
+  $effect(() => {
+    if (!ready || !mapRef.map) return;
+    const map = mapRef.map;
+    const ids = new Set(shownRoutes.map((r) => r.id));
+    const photos = app.routePhotos.filter((p) => ids.has(p.routeId));
+    // thumbnails become map images first; the layer is updated again once they are in
+    let missing = photos.filter((p) => !map.hasImage(`rp|${p.id}`));
+    if (missing.length) Promise.all(missing.map((p) => addPhotoPin(map, p.id, p.thumb).catch(() => {}))).then(() => photoPinsReady++);
+    void photoPinsReady;
+    const drawn: DrawnRoute[] = shownRoutes.map((r) => ({
+      id: r.id,
+      color: r.color,
+      parts: r.parts.map((p) => ({ ...p, points: decodeLine(p.line) })),
+    }));
+    const d = app.routeDraft;
+    if (d) {
+      drawn.push({ id: 'draft', color: d.color, parts: [...d.parts, ...(d.tracing.length > 1 ? [{ mode: 'indoor' as const, points: d.tracing, label: '', color: d.color, stations: [] }] : [])] });
+    }
+    setDailyRoutes(map, drawn, photos.filter((p) => map.hasImage(`rp|${p.id}`)));
+    missing = [];
   });
 
   // light wash over visited prefectures (pin view only)
@@ -166,7 +324,7 @@
 
   $effect(() => {
     if (!ready || !mapRef.map) return;
-    mapRef.map.getCanvas().style.cursor = app.pickingOnMap ? 'crosshair' : '';
+    mapRef.map.getCanvas().style.cursor = app.pickingOnMap || app.mapTap ? 'crosshair' : '';
   });
 </script>
 

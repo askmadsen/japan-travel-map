@@ -1,11 +1,14 @@
 import { Zip, ZipPassThrough, Unzip, UnzipPassThrough, UnzipInflate, strToU8, strFromU8 } from 'fflate';
-import { db, getSetting, setSetting, type DayPlan, type Deletion, type Photo, type Place, type PlaceList, type Trip, type Visit } from './db';
+import {
+  db, getSetting, setSetting, type DailyRoute, type DayPlan, type Deletion, type Photo, type Place, type PlaceList, type RoutePhoto, type Trip, type Visit,
+} from './db';
 
 const FORMAT = 'japan-travel-map-backup';
-/** 1: places, visits, photos. 2: also trips, lists and day plans (version 1 files still import). */
-const VERSION = 2;
+/** 1: places, visits, photos. 2: also trips, lists and day plans. 3: also daily routes and their photos. Older files still import. */
+const VERSION = 3;
 
 type PhotoMeta = Omit<Photo, 'blob' | 'thumb'> & { hasFile: boolean };
+type RoutePhotoMeta = Omit<RoutePhoto, 'blob' | 'thumb'> & { hasFile: boolean };
 
 interface Manifest {
   format: typeof FORMAT;
@@ -18,6 +21,8 @@ interface Manifest {
   trips?: Trip[];
   lists?: PlaceList[];
   plans?: DayPlan[];
+  routes?: DailyRoute[];
+  routePhotos?: RoutePhotoMeta[];
 }
 
 export type ExportMode = 'all' | 'new' | 'none';
@@ -30,8 +35,9 @@ export type ExportMode = 'all' | 'new' | 'none';
  * Photos are stored without re-compression (they are already JPEGs).
  */
 export async function exportBackup(mode: ExportMode, onProgress?: (done: number, total: number) => void): Promise<File> {
-  const [places, visits, deletions, trips, lists, plans] = await Promise.all([
+  const [places, visits, deletions, trips, lists, plans, routes, routePhotoRows] = await Promise.all([
     db.places.toArray(), db.visits.toArray(), db.deletions.toArray(), db.trips.toArray(), db.lists.toArray(), db.plans.toArray(),
+    db.routes.toArray(), db.routePhotos.toArray(),
   ]);
   const lastExport = await getSetting<number>('lastExportAt', 0);
   const photoRows: Photo[] = [];
@@ -40,7 +46,9 @@ export async function exportBackup(mode: ExportMode, onProgress?: (done: number,
   });
   const include = (p: Photo) => mode === 'all' || (mode === 'new' && p.updatedAt > lastExport);
   const photos: PhotoMeta[] = photoRows.map(({ blob: _b, thumb: _t, ...meta }) => ({ ...meta, hasFile: include({ ...meta, blob: _b, thumb: _t }) }));
-  const manifest: Manifest = { format: FORMAT, version: VERSION, exportedAt: Date.now(), places, visits, photos, deletions, trips, lists, plans };
+  const includeRoute = (p: RoutePhoto) => mode === 'all' || (mode === 'new' && p.updatedAt > lastExport);
+  const routePhotos: RoutePhotoMeta[] = routePhotoRows.map(({ blob: _b, thumb: _t, ...meta }) => ({ ...meta, hasFile: includeRoute({ ...meta, blob: _b, thumb: _t }) }));
+  const manifest: Manifest = { format: FORMAT, version: VERSION, exportedAt: Date.now(), places, visits, photos, deletions, trips, lists, plans, routes, routePhotos };
 
   const parts: Uint8Array[] = [];
   let finished!: () => void;
@@ -66,6 +74,10 @@ export async function exportBackup(mode: ExportMode, onProgress?: (done: number,
     add(`photos/${p.id}.jpg`, new Uint8Array(await p.blob.arrayBuffer()));
     add(`thumbs/${p.id}.jpg`, new Uint8Array(await p.thumb.arrayBuffer()));
     onProgress?.(++i, withFiles.length);
+  }
+  for (const p of routePhotoRows.filter(includeRoute)) {
+    add(`routephotos/${p.id}.jpg`, new Uint8Array(await p.blob.arrayBuffer()));
+    add(`routethumbs/${p.id}.jpg`, new Uint8Array(await p.thumb.arrayBuffer()));
   }
   zip.end();
   await done;
@@ -153,8 +165,10 @@ export async function importBackup(file: File, onProgress?: (fraction: number) =
   if (m.version > VERSION) throw new Error('This backup was made by a newer version of the app. Update the app first.');
 
   const s: ImportSummary = { placesAdded: 0, placesUpdated: 0, othersAdded: 0, visitsAdded: 0, photosAdded: 0, photosMissing: 0, deleted: 0 };
-  const tables = { place: db.places, visit: db.visits, photo: db.photos, trip: db.trips, list: db.lists, plan: db.plans } as const;
-  await db.transaction('rw', [db.places, db.visits, db.photos, db.deletions, db.trips, db.lists, db.plans], async () => {
+  const tables = {
+    place: db.places, visit: db.visits, photo: db.photos, trip: db.trips, list: db.lists, plan: db.plans, route: db.routes, routePhoto: db.routePhotos,
+  } as const;
+  await db.transaction('rw', [db.places, db.visits, db.photos, db.deletions, db.trips, db.lists, db.plans, db.routes, db.routePhotos], async () => {
     // 1. deletions made on the other device
     for (const d of m.deletions) {
       const table = tables[d.kind] as unknown as typeof db.places;
@@ -189,7 +203,7 @@ export async function importBackup(file: File, onProgress?: (fraction: number) =
     }
 
     // trips, lists and day plans (backup version 2): newest edit wins
-    for (const [rows, table] of [[m.trips, db.trips], [m.lists, db.lists], [m.plans, db.plans]] as const) {
+    for (const [rows, table] of [[m.trips, db.trips], [m.lists, db.lists], [m.plans, db.plans], [m.routes, db.routes]] as const) {
       for (const r of (rows ?? []) as { id: string; updatedAt: number }[]) {
         if (wasDeleted(r.id, r.updatedAt)) continue;
         const local = (await (table as typeof db.trips).get(r.id)) as { updatedAt: number } | undefined;
@@ -218,6 +232,25 @@ export async function importBackup(file: File, onProgress?: (fraction: number) =
         blob: new Blob([img as BlobPart], { type: 'image/jpeg' }),
         thumb: new Blob([thumb as BlobPart], { type: 'image/jpeg' }),
       });
+      s.photosAdded++;
+    }
+
+    // 4. photos on daily routes (backup version 3)
+    for (const meta of m.routePhotos ?? []) {
+      if (wasDeleted(meta.id, meta.updatedAt)) continue;
+      const local = await db.routePhotos.get(meta.id);
+      const { hasFile: _h, ...info } = meta;
+      if (local) {
+        if (meta.updatedAt > local.updatedAt) await db.routePhotos.update(meta.id, { caption: info.caption, lat: info.lat, lng: info.lng, distanceAlongM: info.distanceAlongM, updatedAt: info.updatedAt });
+        continue;
+      }
+      const img = files.get(`routephotos/${meta.id}.jpg`);
+      const thumb = files.get(`routethumbs/${meta.id}.jpg`);
+      if (!img || !thumb) {
+        s.photosMissing++;
+        continue;
+      }
+      await db.routePhotos.put({ ...info, blob: new Blob([img as BlobPart], { type: 'image/jpeg' }), thumb: new Blob([thumb as BlobPart], { type: 'image/jpeg' }) });
       s.photosAdded++;
     }
   });

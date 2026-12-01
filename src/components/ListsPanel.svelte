@@ -105,7 +105,10 @@
       {/each}
     </ol>
 
-    <label class="field"><span>Add a place</span><input class="input" bind:value={query} placeholder="Type a place name…" /></label>
+    <button class="btn block" onclick={() => { app.selecting = { kind: 'list', id: open.id, ids: [...open.placeIds] }; app.mode = 'map'; }}>
+      <Icon name="tap" size={18} /> Add from map: tap the pins
+    </button>
+    <label class="field"><span>Or add a place by name</span><input class="input" bind:value={query} placeholder="Type a place name…" /></label>
     {#each candidates as p (p.id)}
       <button class="cand" onclick={() => { setIds([...open.placeIds, p.id]); query = ''; }}><Icon name="plus" size={16} /> {p.title}</button>
     {/each}

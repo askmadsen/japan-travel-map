@@ -98,6 +98,10 @@ function composeStyle(base: StyleSpecification | null, geo: GeoData): StyleSpeci
         clusterProperties: { count: ['+', ['get', 'count']], v: ['max', ['get', 'v']] },
       },
       route: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      graph: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      droutes: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      'droute-photos': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      'sel-pts': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       places: {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
@@ -266,6 +270,48 @@ function composeStyle(base: StyleSpecification | null, geo: GeoData): StyleSpeci
           'line-dasharray': ['case', ['get', 'dashed'], ['literal', [1.5, 1.2]], ['literal', [1, 0]]],
         },
       },
+      // ---- Trip Graph: straight lines in the trip's colour
+      {
+        id: 'graph-lines',
+        type: 'line',
+        source: 'graph',
+        filter: ['==', ['geometry-type'], 'LineString'],
+        layout: { 'line-cap': 'round' },
+        paint: { 'line-color': ['get', 'color'], 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2.5, 12, 4.5], 'line-opacity': 0.9 },
+      },
+      // ---- Daily routes: train = white casing + line colour, walk = dotted, indoor = thin dashed
+      {
+        id: 'droute-casing',
+        type: 'line',
+        source: 'droutes',
+        filter: ['==', ['get', 'mode'], 'train'],
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 6, 16, 11] },
+      },
+      {
+        id: 'droute-train',
+        type: 'line',
+        source: 'droutes',
+        filter: ['==', ['get', 'mode'], 'train'],
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': ['get', 'color'], 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3.5, 16, 7] },
+      },
+      {
+        id: 'droute-walk',
+        type: 'line',
+        source: 'droutes',
+        filter: ['==', ['get', 'mode'], 'walk'],
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': ['get', 'color'], 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3, 16, 6], 'line-dasharray': [0.1, 1.8] },
+      },
+      {
+        id: 'droute-indoor',
+        type: 'line',
+        source: 'droutes',
+        filter: ['==', ['get', 'mode'], 'indoor'],
+        layout: { 'line-join': 'round' },
+        paint: { 'line-color': ['get', 'color'], 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.5, 16, 3], 'line-dasharray': [3, 2] },
+      },
       {
         id: 'clusters',
         type: 'symbol',
@@ -294,6 +340,30 @@ function composeStyle(base: StyleSpecification | null, geo: GeoData): StyleSpeci
         paint: { 'icon-opacity': ['case', ['boolean', ['get', 'dim'], false], 0.35, 1] },
       },
       {
+        // "Add from map": a thick ring around the head of every selected pin
+        id: 'sel-ring',
+        type: 'circle',
+        source: 'sel-pts',
+        paint: {
+          'circle-radius': 19,
+          'circle-color': 'rgba(0,0,0,0)',
+          'circle-stroke-width': 4,
+          'circle-stroke-color': ['get', 'color'],
+          'circle-translate': [0, -31],
+        },
+      },
+      {
+        id: 'sel-badge',
+        type: 'symbol',
+        source: 'sel-pts',
+        layout: {
+          'icon-image': ['concat', 'stop|', ['to-string', ['get', 'n']], '|', ['get', 'color']],
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+          'icon-offset': [16, -46],
+        },
+      },
+      {
         id: 'route-stops',
         type: 'symbol',
         source: 'route',
@@ -303,6 +373,68 @@ function composeStyle(base: StyleSpecification | null, geo: GeoData): StyleSpeci
           'icon-allow-overlap': true,
           'icon-ignore-placement': true,
           'icon-offset': [14, -14],
+        },
+      },
+      // ---- Trip Graph nodes (pie slices per trip) and their names
+      {
+        id: 'graph-nodes',
+        type: 'symbol',
+        source: 'graph',
+        filter: ['==', ['geometry-type'], 'Point'],
+        layout: {
+          'icon-image': ['get', 'img'],
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+          'symbol-sort-key': ['get', 'sort'],
+        },
+      },
+      {
+        id: 'graph-labels',
+        type: 'symbol',
+        source: 'graph',
+        filter: ['all', ['==', ['geometry-type'], 'Point'], ['has', 'label']],
+        layout: {
+          'icon-image': ['concat', 'lm|', ['get', 'label']],
+          'icon-anchor': 'top',
+          'icon-offset': ['literal', [0, 12]],
+          'icon-padding': 2,
+          'symbol-sort-key': ['get', 'sort'],
+        },
+      },
+      // ---- Daily routes: station dots and names, then the photo pins
+      {
+        id: 'droute-stations',
+        type: 'circle',
+        source: 'droutes',
+        filter: ['==', ['geometry-type'], 'Point'],
+        paint: {
+          'circle-radius': ['case', ['get', 'end'], 6, 4.5],
+          'circle-color': '#ffffff',
+          'circle-stroke-width': 3,
+          'circle-stroke-color': ['get', 'color'],
+        },
+      },
+      {
+        id: 'droute-labels',
+        type: 'symbol',
+        source: 'droutes',
+        filter: ['all', ['==', ['geometry-type'], 'Point'], ['has', 'label']],
+        layout: {
+          'icon-image': ['concat', 'lm|', ['get', 'label']],
+          'icon-anchor': 'left',
+          'icon-offset': ['literal', [10, 0]],
+          'icon-padding': 2,
+        },
+      },
+      {
+        id: 'droute-photos',
+        type: 'symbol',
+        source: 'droute-photos',
+        layout: {
+          'icon-image': ['get', 'img'],
+          'icon-anchor': 'bottom',
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
         },
       },
     ],
@@ -383,10 +515,18 @@ export function placesToGeoJSON(places: Place[], visible: (p: Place) => boolean)
   };
 }
 
-/** Draws (or clears) a route: a line through the stops plus a numbered marker at each stop. */
-export function setRoute(map: MLMap, route: { points: { lat: number; lng: number }[]; color: string; dashed: boolean } | null) {
+type RouteLine = { points: { lat: number; lng: number }[]; color: string; dashed: boolean };
+
+/**
+ * Draws (or clears) routes: a line through the stops plus a numbered marker at each stop. Several routes
+ * at once (one per highlighted trip, plus an open day plan).
+ *
+ * @returns true when something is drawn (count bubbles and pin groups then step aside).
+ */
+export function setRoutes(map: MLMap, routes: RouteLine[]): boolean {
   const features: GeoJSON.Feature[] = [];
-  if (route && route.points.length) {
+  for (const route of routes) {
+    if (!route.points.length) continue;
     const coords = route.points.map((p) => [p.lng, p.lat]);
     if (coords.length > 1) {
       features.push({ type: 'Feature', properties: { color: route.color, dashed: route.dashed }, geometry: { type: 'LineString', coordinates: coords } });
@@ -396,9 +536,106 @@ export function setRoute(map: MLMap, route: { points: { lat: number; lng: number
     );
   }
   (map.getSource('route') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features });
-  // count bubbles and pin groups would be confused with the numbered stops, so they step aside meanwhile
-  const vis = features.length ? 'none' : 'visible';
-  for (const id of ['pref-bubbles', 'clusters']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis);
+  return features.length > 0;
+}
+
+/**
+ * Pins, pin groups and count bubbles are only shown in Pins mode (and in Visited Japan when the setting
+ * says so). While numbered routes are shown, bubbles and groups step aside so the numbers are easy to read.
+ */
+export function setPinLayers(map: MLMap, pins: boolean, groups: boolean) {
+  const vis = (on: boolean) => (on ? 'visible' : 'none');
+  for (const id of ['pins', 'sel-ring', 'sel-badge']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis(pins));
+  for (const id of ['pref-bubbles', 'clusters']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis(pins && groups));
+}
+
+/** Selected pins in "Add from map", numbered in tap order. */
+export function setSelection(map: MLMap, points: { lat: number; lng: number }[], color: string) {
+  (map.getSource('sel-pts') as GeoJSONSource | undefined)?.setData({
+    type: 'FeatureCollection',
+    features: points.map((p, i) => ({ type: 'Feature', properties: { n: i + 1, color }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } })),
+  });
+}
+
+/** One drawn graph: nodes as pie images, lines in trip colours. */
+export interface GraphDraw {
+  nodes: { lat: number; lng: number; colors: string[]; size: number; ring: boolean; label?: string; key: string }[];
+  lines: { a: { lat: number; lng: number }; b: { lat: number; lng: number }; color: string }[];
+}
+
+export function setGraph(map: MLMap, g: GraphDraw | null) {
+  const features: GeoJSON.Feature[] = [];
+  for (const l of g?.lines ?? []) {
+    features.push({ type: 'Feature', properties: { color: l.color }, geometry: { type: 'LineString', coordinates: [[l.a.lng, l.a.lat], [l.b.lng, l.b.lat]] } });
+  }
+  for (const n of g?.nodes ?? []) {
+    features.push({
+      type: 'Feature',
+      properties: { img: `gn|${n.colors.join(',')}|${n.size}|${n.ring ? 1 : 0}`, sort: -n.size, key: n.key, ...(n.label ? { label: n.label } : {}) },
+      geometry: { type: 'Point', coordinates: [n.lng, n.lat] },
+    });
+  }
+  (map.getSource('graph') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features });
+}
+
+/** One daily route as it is drawn on the map. */
+export interface DrawnRoute {
+  id: string;
+  color: string;
+  parts: { mode: 'walk' | 'train' | 'indoor'; points: { lat: number; lng: number }[]; color?: string; label?: string; stations?: { name: string; lat: number; lng: number }[] }[];
+}
+
+export function setDailyRoutes(map: MLMap, routes: DrawnRoute[], photos: { id: string; lat: number; lng: number }[]) {
+  const features: GeoJSON.Feature[] = [];
+  for (const r of routes) {
+    for (const part of r.parts) {
+      if (part.points.length < 2) continue;
+      const color = part.mode === 'train' ? part.color || r.color : r.color;
+      features.push({
+        type: 'Feature',
+        properties: { mode: part.mode, color, route: r.id },
+        geometry: { type: 'LineString', coordinates: part.points.map((p) => [p.lng, p.lat]) },
+      });
+      // train: a dot (and name) at every station; indoor: a label such as "36F" at the end
+      for (const s of part.stations ?? []) {
+        features.push({ type: 'Feature', properties: { color, end: false, route: r.id, ...(s.name ? { label: s.name } : {}) }, geometry: { type: 'Point', coordinates: [s.lng, s.lat] } });
+      }
+      if (part.mode !== 'train' && part.label) {
+        const end = part.points[part.points.length - 1];
+        features.push({ type: 'Feature', properties: { color, end: false, route: r.id, label: part.label }, geometry: { type: 'Point', coordinates: [end.lng, end.lat] } });
+      }
+    }
+    // start and end of the whole route
+    const first = r.parts[0]?.points[0];
+    const lastPart = r.parts[r.parts.length - 1];
+    const last = lastPart?.points[lastPart.points.length - 1];
+    for (const p of [first, last]) {
+      if (p) features.push({ type: 'Feature', properties: { color: r.color, end: true, route: r.id }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } });
+    }
+  }
+  (map.getSource('droutes') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features });
+  (map.getSource('droute-photos') as GeoJSONSource | undefined)?.setData({
+    type: 'FeatureCollection',
+    features: photos.map((p) => ({ type: 'Feature', properties: { id: p.id, img: `rp|${p.id}` }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } })),
+  });
+}
+
+/**
+ * Rail lines in the map tiles that are loaded right now (OpenMapTiles `transportation`, class rail/transit),
+ * as plain point lists. Only what is on screen (plus a margin) is loaded, so fit the map to the trip first.
+ */
+export function loadedRailLines(map: MLMap): { lat: number; lng: number }[][] {
+  const srcId = Object.entries(map.getStyle().sources).find(([, s]) => s.type === 'vector')?.[0];
+  if (!srcId) return [];
+  // (a filter passed to querySourceFeatures was ignored here, so roads came along: filter by hand)
+  const feats = map.querySourceFeatures(srcId, { sourceLayer: 'transportation' }).filter((f) => f.properties.class === 'rail' || f.properties.class === 'transit');
+  const out: { lat: number; lng: number }[][] = [];
+  for (const f of feats) {
+    const g = f.geometry;
+    const lines = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+    for (const l of lines) out.push(l.map(([lng, lat]) => ({ lat, lng })));
+  }
+  return out;
 }
 
 /** Zooms the map to show every point (with room for the panel on PC or phone). */
@@ -480,7 +717,7 @@ function colorExpr(key: string, visited: Map<string, number>, want: Set<string>)
 
 export function setOverview(
   map: MLMap,
-  mode: 'map' | 'overview',
+  mode: string,
   level: 'pref' | 'muni',
   stats: { prefVisited: Map<string, number>; muniVisited: Map<string, number>; prefWant: Set<string>; muniWant: Set<string> },
 ) {

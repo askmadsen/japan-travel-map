@@ -1,11 +1,24 @@
 import { liveQuery } from 'dexie';
-import { db, getSetting, type DayPlan, type Place, type PlaceList, type Trip, type Visit } from './db';
+import { db, getSetting, setSetting, type DailyRoute, type DayPlan, type Place, type PlaceList, type RoutePhoto, type Trip, type Visit } from './db';
 import type { GeoData } from './geo';
 import type { LatLng } from './coords';
 
 export type Panel =
   | 'none' | 'search' | 'offline' | 'backup' | 'about' | 'add'
-  | 'nearby' | 'trips' | 'timeline' | 'stats' | 'stamps' | 'lists' | 'plans' | 'guide';
+  | 'nearby' | 'trips' | 'timeline' | 'stats' | 'stamps' | 'lists' | 'plans' | 'guide' | 'routes';
+
+/** The four map modes. Only 'map' (📍 Pins) shows pins, pin groups and count bubbles. */
+export type Mode = 'map' | 'overview' | 'graph' | 'routes';
+
+/** A daily route while it is being drawn (shown on the map, not saved yet). */
+export interface RouteDraft {
+  parts: { mode: 'walk' | 'train' | 'indoor'; points: LatLng[]; label: string; color: string; stations: { name: string; lat: number; lng: number }[] }[];
+  /** points tapped for the part being drawn by hand */
+  tracing: LatLng[];
+  /** where the next part starts */
+  cursor: LatLng | null;
+  color: string;
+}
 
 /** A line drawn on the map through numbered stops (a trip or a day plan). */
 export interface MapRoute {
@@ -47,8 +60,34 @@ class AppState {
   /** a point tapped on empty map (offers "Add a place here") */
   tapPoint = $state<LatLng | null>(null);
 
+  /** trips highlighted on the map (coloured routes in Pins mode, the graph in Trip Graph mode); saved */
+  highlightedTripIds = $state<string[]>([]);
+  /** order of visit lists on the place card and in the Timeline; saved */
+  visitSort = $state<'asc' | 'desc'>('desc');
+  /** "Show pins in Visited Japan" (off: Visited Japan shows only the coloured areas); saved */
+  showPinsInOverview = $state(false);
+  /** Trip Graph: merge city nodes that would overlap on the screen; saved */
+  cityMerging = $state(true);
+  /** Trip Graph year slider: only visits up to this date (null = all) */
+  graphUpTo = $state<string | null>(null);
+  /** Trip Graph: the tapped node (its cities) */
+  graphNode = $state<{ codes: string[]; tripIds: string[]; stopId?: string } | null>(null);
+
+  /** "Add from map": tapping pins adds them to this day plan or list */
+  selecting = $state<{ kind: 'plan' | 'list'; id: string; ids: string[] } | null>(null);
+
+  routes = $state<DailyRoute[]>([]);
+  routePhotos = $state<RoutePhoto[]>([]);
+  /** routes switched off in the Routes panel; saved */
+  hiddenRouteIds = $state<string[]>([]);
+  routeDraft = $state<RouteDraft | null>(null);
+  /** while set, a tap on the map goes here instead of the normal handling (route builder, photo placing) */
+  mapTap = $state<((pt: LatLng) => void) | null>(null);
+  /** the route photo opened by tapping its pin */
+  routePhotoId = $state<string | null>(null);
+
   panel = $state<Panel>('none');
-  mode = $state<'map' | 'overview'>('map');
+  mode = $state<Mode>('map');
   overviewLevel = $state<'pref' | 'muni'>('pref');
   selectedArea = $state<{ level: 'pref' | 'muni'; code: string } | null>(null);
   statusFilter = $state<StatusFilter>('all');
@@ -85,6 +124,8 @@ class AppState {
     this.selectedArea = null;
     this.tapPoint = null;
     this.pickingOnMap = false;
+    this.graphNode = null;
+    this.routePhotoId = null;
   }
 }
 
@@ -105,6 +146,13 @@ liveQuery(() => db.visits.toArray()).subscribe((v) => {
 liveQuery(() => db.trips.toArray()).subscribe((v) => (app.trips = v));
 liveQuery(() => db.lists.toArray()).subscribe((v) => (app.lists = v));
 liveQuery(() => db.plans.toArray()).subscribe((v) => (app.plans = v));
+liveQuery(() => db.routes.toArray()).subscribe((v) => (app.routes = v));
+liveQuery(() => db.routePhotos.toArray()).subscribe((v) => (app.routePhotos = v));
+
+/** Saves a setting that lives on the app state. */
+export function saveSetting(key: 'highlightedTripIds' | 'visitSort' | 'showPinsInOverview' | 'cityMerging' | 'hiddenRouteIds') {
+  setSetting(key, $state.snapshot(app[key]));
+}
 
 /** Visited areas: counts of visited places per prefecture and per municipality, plus want-to-go areas. */
 export function areaStats(places: Place[]) {
@@ -125,3 +173,8 @@ export function areaStats(places: Place[]) {
 }
 
 getSetting<boolean>('tint', true).then((v) => (app.tint = v));
+getSetting<string[]>('highlightedTripIds', []).then((v) => (app.highlightedTripIds = v));
+getSetting<'asc' | 'desc'>('visitSort', 'desc').then((v) => (app.visitSort = v));
+getSetting<boolean>('showPinsInOverview', false).then((v) => (app.showPinsInOverview = v));
+getSetting<boolean>('cityMerging', true).then((v) => (app.cityMerging = v));
+getSetting<string[]>('hiddenRouteIds', []).then((v) => (app.hiddenRouteIds = v));

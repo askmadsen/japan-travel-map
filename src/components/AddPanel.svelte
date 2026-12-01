@@ -3,18 +3,22 @@
   import Sheet from './Sheet.svelte';
   import Icon from './Icon.svelte';
   import { checkMessage } from '../lib/messages';
-  import { nearestPlace, readPhotoGps, formatDistance } from '../lib/travel';
+  import { nearestPlace, readPhotoGps, whyNoGps, formatDistance } from '../lib/travel';
   import type { LatLng } from '../lib/coords';
   import type { Place } from '../lib/db';
 
   let locating = $state(false);
   let photoInput: HTMLInputElement | undefined = $state();
+  /** no type filter: Chrome then opens the Files browser, which hands over the original file with its location */
+  let fileInput: HTMLInputElement | undefined = $state();
   let reading = $state(false);
   /** photos with a position near a saved place: ask whether to add them there */
   let choice = $state<{ files: File[]; point: LatLng; near: Place; km: number } | null>(null);
 
+  const IMAGE = /\.(jpe?g|png|webp|heic|heif|avif|gif)$/i;
   async function fromPhotos(e: Event) {
-    const files = [...((e.target as HTMLInputElement).files ?? [])];
+    // the Files browser shows every file type: keep only the pictures
+    const files = [...((e.target as HTMLInputElement).files ?? [])].filter((f) => f.type.startsWith('image/') || IMAGE.test(f.name));
     (e.target as HTMLInputElement).value = '';
     if (!files.length) return;
     reading = true;
@@ -23,13 +27,20 @@
       point = await readPhotoGps(f);
       if (point) break;
     }
-    reading = false;
     if (!point) {
-      app.notify('These photos have no location saved. Choose the spot on the map or enter coordinates.', 'error');
+      const why = await whyNoGps(files);
+      reading = false;
+      app.notify(
+        why === 'stripped'
+          ? 'The photo has no location when it reaches the app: your phone’s photo picker removes it for privacy (the photo itself still has it). Try picking it through the Files app, or place the pin yourself.'
+          : 'These photos have no location saved (screenshots and copies sent through chat apps lose it). Choose the spot on the map or enter coordinates.',
+        'error',
+      );
       app.pendingFiles = files;
       coordinates();
       return;
     }
+    reading = false;
     const c = app.geo!.index.check(point);
     if (!c.ok) return app.notify('This photo was not taken in Japan. ' + checkMessage(c), 'error');
     const near = nearestPlace(app.places, point, 0.2);
@@ -99,6 +110,11 @@
     <button onclick={() => photoInput?.click()} disabled={reading}>
       <span class="ic"><Icon name="image" /></span>
       <span><strong>{reading ? 'Reading the photos…' : 'From a photo'}</strong><span class="muted small">The pin goes where the photo was taken; the photos become the visit</span></span>
+    </button>
+    <input bind:this={fileInput} type="file" multiple hidden onchange={fromPhotos} />
+    <button onclick={() => fileInput?.click()} disabled={reading}>
+      <span class="ic"><Icon name="upload" /></span>
+      <span><strong>From a photo, via Files</strong><span class="muted small">Use this if the photo picker loses the location of your photos</span></span>
     </button>
     <button onclick={tapMap}>
       <span class="ic"><Icon name="map" /></span>

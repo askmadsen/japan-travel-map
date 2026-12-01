@@ -53,6 +53,13 @@
     the other device. Importing <strong>merges</strong>: nothing is wiped, and for anything edited on both devices the newest edit wins.
   </p>
 
+  {#if app.places.length && Date.now() - lastExport > 30 * 86400000}
+    <div class="remind">
+      <strong>{lastExport ? `Your last backup is from ${new Date(lastExport).toLocaleDateString('en-GB')}.` : 'You have not made a backup yet.'}</strong>
+      Export one now and keep it somewhere safe (Google Drive, your PC).
+    </div>
+  {/if}
+
   <h3>1. Export from this device</h3>
   <div class="modes">
     <label class:on={mode === 'all'}>
@@ -126,6 +133,14 @@
   }
   .busy {
     font-weight: 600;
+  }
+  .remind {
+    background: #fff7ed;
+    border: 1px solid #fdba74;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+    margin: 8px 0;
   }
   .summary {
     flex-direction: column;

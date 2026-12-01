@@ -41,6 +41,23 @@ export async function readPhotoGps(file: File): Promise<LatLng | null> {
   return null;
 }
 
+/**
+ * Why a photo has no location: `stripped` = the file still has camera data (date, camera model) but no GPS,
+ * which is what Android's photo picker and iOS's default picker do to protect privacy; `none` = no camera
+ * data at all (a screenshot, a messenger copy, a downloaded or edited picture).
+ */
+export async function whyNoGps(files: File[]): Promise<'stripped' | 'none'> {
+  for (const f of files) {
+    try {
+      const d = await exifr.parse(f, ['DateTimeOriginal', 'Make', 'Model']);
+      if (d && (d.DateTimeOriginal || d.Make || d.Model)) return 'stripped';
+    } catch {
+      /* unreadable: counts as no data */
+    }
+  }
+  return 'none';
+}
+
 /** The saved place closest to ``pt`` within ``maxKm``. */
 export function nearestPlace(places: Place[], pt: LatLng, maxKm: number): { place: Place; km: number } | null {
   let best: { place: Place; km: number } | null = null;
@@ -101,6 +118,29 @@ export function directionsUrl(stops: LatLng[], mode: 'walking' | 'transit' | 'dr
   return u.toString();
 }
 
+/**
+ * Photos in the order the slider shows them: oldest visit first; inside a visit in the order of the visit form
+ * (new photos are put there in the order they were taken, and "Sort by time taken" restores that order after
+ * moving photos by hand), then by the time taken. The cover photo, if given, goes first.
+ */
+export function orderPhotos<P extends Pick<Photo, 'id' | 'visitId' | 'takenAt' | 'sortOrder'>>(
+  photos: P[],
+  visits: Pick<Visit, 'id' | 'date'>[],
+  coverId: string | null = null,
+): P[] {
+  const date = new Map(visits.map((v) => [v.id, v.date]));
+  const day = (p: P) => date.get(p.visitId) ?? '';
+  const list = [...photos].sort(
+    (a, b) =>
+      day(a).localeCompare(day(b)) ||
+      a.sortOrder - b.sortOrder ||
+      (a.takenAt ?? day(a)).localeCompare(b.takenAt ?? day(b)),
+  );
+  const i = coverId ? list.findIndex((p) => p.id === coverId) : -1;
+  if (i > 0) list.unshift(...list.splice(i, 1));
+  return list;
+}
+
 /** Visits inside a trip's dates, oldest first, with their places. */
 export function tripVisits(trip: Trip, visits: Visit[], places: Place[]): { visit: Visit; place: Place }[] {
   const byId = new Map(places.map((p) => [p.id, p]));
@@ -134,7 +174,30 @@ export function suggestTrips(visits: Visit[], trips: Trip[], gapDays = 3): { fro
   return out;
 }
 
-export const TRIP_COLORS = ['#dc2626', '#2563eb', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#4b5563'];
+/**
+ * Eight colourblind-safe trip colours: the Okabe–Ito set, with the yellow darkened and black softened to grey
+ * so every colour shows on the light map.
+ */
+export const TRIP_COLORS = ['#0072B2', '#D55E00', '#009E73', '#E69F00', '#CC79A7', '#56B4E9', '#B59A00', '#555555'];
+
+/** The palette colour used by the fewest trips so far (ties: palette order), for a new trip. */
+export function leastUsedColor(trips: Pick<Trip, 'color'>[]): string {
+  const used = new Map(TRIP_COLORS.map((c) => [c.toLowerCase(), 0]));
+  for (const t of trips) {
+    const c = t.color.toLowerCase();
+    if (used.has(c)) used.set(c, used.get(c)! + 1);
+  }
+  let best = TRIP_COLORS[0];
+  for (const c of TRIP_COLORS) if (used.get(c.toLowerCase())! < used.get(best.toLowerCase())!) best = c;
+  return best;
+}
+
+/** New sort orders for a visit's photos by the time they were taken (photos without a time keep their place at the end). */
+export function sortByTaken<P extends Pick<Photo, 'id' | 'takenAt' | 'sortOrder'>>(photos: P[]): { id: string; sortOrder: number }[] {
+  return [...photos]
+    .sort((a, b) => (a.takenAt && b.takenAt ? a.takenAt.localeCompare(b.takenAt) : a.takenAt ? -1 : b.takenAt ? 1 : 0) || a.sortOrder - b.sortOrder)
+    .map((p, i) => ({ id: p.id, sortOrder: i }));
+}
 
 /** Statistics for one calendar year (or all years when ``year`` is null). */
 export interface YearStats {

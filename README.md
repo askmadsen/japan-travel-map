@@ -2,7 +2,7 @@
 
 **Your own map of the places you have visited and still want to visit in Japan, with your photos and memories.**
 
-Pin every shrine, onsen, ramen shop and viewpoint, attach photos and notes to each visit, and watch Japan turn red prefecture by prefecture. It installs like an app on your Android phone and your PC, works offline, and keeps everything on your own device. No account, no server, no costs.
+Pin every shrine, onsen, ramen shop and viewpoint, attach photos and notes to each visit, and watch Japan turn red prefecture by prefecture. It installs like an app on your phone and your PC, works offline, and keeps everything on your own device. No account, no server, no costs.
 
 <table>
 <tr>
@@ -18,20 +18,19 @@ Pin every shrine, onsen, ramen shop and viewpoint, attach photos and notes to ea
 <td align="center">…and every city, town and village</td>
 </tr>
 <tr>
-<td><img src="docs/images/trip-route.png" alt="A trip drawn as a route"></td>
-<td><img src="docs/images/timeline.png" alt="Timeline of visits"></td>
+<td><img src="docs/images/graph-overview.png" alt="Trip graph: the cities of all trips as one network"></td>
+<td><img src="docs/images/daily-route.png" alt="A daily route: walk, train and indoor parts with photos"></td>
+<td><img src="docs/images/trip-highlight.png" alt="Two trips drawn as routes"></td>
 <td><img src="docs/images/stamp-book.png" alt="Prefecture stamp book"></td>
-<td><img src="docs/images/day-plan.png" alt="Day plan with route"></td>
 </tr>
 <tr>
+<td align="center">How much of Japan your trips cover</td>
+<td align="center">Daily routes: walk, train, photos</td>
 <td align="center">Trips drawn as routes</td>
-<td align="center">A timeline of every visit</td>
 <td align="center">A stamp for every prefecture</td>
-<td align="center">Day plans in the best order</td>
 </tr>
 </table>
 
-> The places and photos in these pictures are **placeholders**. Put your own trips in [`my-places/`](my-places/README.md) and run two commands to rebuild every picture in this README from them ([section 12](#12-your-own-places-and-pictures)).
 
 ---
 
@@ -44,64 +43,62 @@ Pin every shrine, onsen, ramen shop and viewpoint, attach photos and notes to ea
 5. [Places, visits and photos](#5-places-visits-and-photos)
 6. [Search and filters](#6-search-and-filters)
 7. [Visited Japan](#7-visited-japan)
-8. [On the trip: nearby, check-in and day plans](#8-on-the-trip-nearby-check-in-and-day-plans)
-9. [Memories: trips, timeline, year in review and stamps](#9-memories-trips-timeline-year-in-review-and-stamps)
-10. [Lists](#10-lists)
-11. [Offline, backup and moving between devices](#11-offline-backup-and-moving-between-devices)
-12. [Your own places and pictures](#12-your-own-places-and-pictures)
-13. [On a PC](#13-on-a-pc)
-14. [Troubleshooting](#14-troubleshooting)
-15. [Limitations](#15-limitations)
+8. [Trip graph](#8-trip-graph)
+9. [Daily routes](#9-daily-routes)
+10. [On the trip: nearby, check-in and day plans](#10-on-the-trip-nearby-check-in-and-day-plans)
+11. [Memories: trips, timeline, year in review and stamps](#11-memories-trips-timeline-year-in-review-and-stamps)
+12. [Lists](#12-lists)
+13. [Offline, backup and moving between devices](#13-offline-backup-and-moving-between-devices)
+14. [Your own places and pictures](#14-your-own-places-and-pictures)
+15. [On a PC](#15-on-a-pc)
 16. [Credits and license](#16-credits-and-license)
 
 ---
 
 ## 1. Get the app
 
-The app is a website that installs itself like an app. Open its address once and add it to your home screen.
+The app is a website that you add to your phone or computer like a normal app. 
 
-| Where                        | How                                                                                                                                                                  |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Android phone**            | Open the app's address in **Chrome** → tap **⋮** → **Add to home screen** → **Install**. It gets its own icon, opens full screen and works offline.                  |
-| **PC (Windows, Mac, Linux)** | Open the address in **Chrome** or **Edge** → click the **install icon** at the right end of the address bar (or ⋮ → *Cast, save and share* → *Install page as app*). |
-| **iPhone / iPad / Mac** | **Safari** → **Share** → **Add to Home Screen** (Mac: **File → Add to Dock**). Works the same way, but hasn't been tested on Apple devices yet. Keep it on the home screen: Safari may clear data of websites you haven't opened for a few weeks, but not of home-screen apps. iPhones can leave the location out of photos you pick, so *From a photo* may ask you to place the pin yourself. |
+**1. Open the website** and wait until the map of Japan has appeared:
 
-**Where is the address?** Once the project is published on GitHub Pages it is `https://<your-github-name>.github.io/japan-travel-map/`. [docs/SETUP.md](docs/SETUP.md) walks you through publishing it, which takes about 10 minutes and is free.
+**<https://askmadsen.github.io/japan-travel-map/>**
 
-**Just trying it on your PC?** You need [Node.js](https://nodejs.org) 20 or newer:
+**2. Add it to your device:**
 
-```bash
-npm install          # first time only
-npm run dev          # then open http://localhost:5173
-```
+- **Android phone** (use Chrome): tap **⋮** at the top right → **Add to Home screen** → **Install**.
+- **iPhone or iPad** (use Safari): tap **Share** at the bottom → **Add to Home Screen** → **Add**.
+- **Computer** (use Chrome or Edge): click the **install icon** at the right end of the address bar → **Install**. On a Mac with Safari: **File → Add to Dock**.
 
-To fill the map with example places straight away: **☰ → About & storage → Load sample places**. To remove them again: **☰ → About & storage → Start over**.
+**3. Open the app from its new icon**, not from the browser. On an iPhone this matters: Safari may delete the data of websites you have not opened for a few weeks, but not the data of apps on the home screen.
 
-**A guide is built in.** The first time the app opens, a short guide explains every feature, with buttons that open each one. Open it again any time under **☰ → Guide**.
+**4. Allow location** when the app asks. It is used for *My location*, *Nearby* and check-in.
 
-**Your data stays with you.** Everything is stored in your browser on your device. Nobody else who opens the same address sees your places, and nothing is uploaded anywhere.
+The first time, a short built-in guide opens. You can open it again any time under **☰ → Guide**.
 
 ---
 
 ## 2. The screen
 
-<img src="docs/images/city-level.png" align="right" width="260" alt="The main screen">
+<table>
+<tr>
+<td width="280" valign="top"><img src="docs/images/screen-numbered.png" width="260" alt="The main screen with numbered controls"></td>
+<td valign="top">
+<table><tr><th>#</th><th>Control</th><th>What it does</th></tr><tr><td valign="top"><b>1</b></td><td valign="top"><b>Search bar</b></td><td valign="top">Searches your own places (<a href="#6-search-and-filters">6</a>).</td></tr><tr><td valign="top"><b>2</b></td><td valign="top"><b>☰ menu</b></td><td valign="top">Everything else, listed below.</td></tr><tr><td valign="top"><b>3</b></td><td valign="top"><b>All / Visited / Want to go</b></td><td valign="top">Shows all pins, or only one kind (<a href="#6-search-and-filters">6</a>).</td></tr><tr><td valign="top"><b>4</b></td><td valign="top"><b>＋ and －</b></td><td valign="top">Zoom in and out. Pinch and scroll work too.</td></tr><tr><td valign="top"><b>5</b></td><td valign="top"><b>Compass</b></td><td valign="top">Turns the map back to north-up.</td></tr><tr><td valign="top"><b>6</b></td><td valign="top"><b>Frame</b></td><td valign="top">Shows all of Japan.</td></tr><tr><td valign="top"><b>7</b></td><td valign="top"><b>Target</b></td><td valign="top">Jumps to where you are (only inside Japan).</td></tr><tr><td valign="top"><b>8</b></td><td valign="top"><b>Mode switch</b></td><td valign="top"><b>Pins</b> · <b>Visited</b> (<a href="#7-visited-japan">7</a>) · <b>Trip graph</b> (<a href="#8-trip-graph">8</a>) · <b>Routes</b> (<a href="#9-daily-routes">9</a>, appears after your first route).</td></tr><tr><td valign="top"><b>9</b></td><td valign="top"><b>Red ＋</b></td><td valign="top">Adds a place (<a href="#4-adding-places">4</a>).</td></tr></table>
+<p>Under the status buttons a <b>chip</b> appears while the map shows only one list (<a href="#12-lists">12</a>) or highlighted trips (<a href="#11-memories-trips-timeline-year-in-review-and-stamps">11</a>). Tap its name to open it, <b>✕</b> to clear it. The <b>ⓘ</b> at the bottom left shows the map credits.</p>
+<p>Only Japan is shown, from Hokkaido to Okinawa and the Ogasawara islands. Neighbouring countries are greyed out.</p>
+</td>
+</tr>
+</table>
 
-| Where | What it does |
-|---|---|
-| **Search bar** (top) | Searches your own places ([section 6](#6-search-and-filters)). |
-| **☰ menu** (top right) | *On the trip:* Nearby, Day plans. *Memories:* Trips, Timeline & photos, Year in review, Stamp book. *Organise:* Lists. Then Offline maps, Backup & transfer, About & storage and *Tint visited prefectures*. |
-| **All / Visited / Want to go** | Shows all pins, or only one kind. |
-| **＋ and －** | Zoom in and out. Pinch and scroll also work. |
-| **Compass** | Turns the map back to north-up. |
-| **Frame** | Shows all of Japan. |
-| **Target** | Jumps to where you are now (only inside Japan). |
-| **Pins / Visited Japan** (bottom left) | Switches between the pin map and the colour overview ([section 7](#7-visited-japan)). |
-| **Red ＋** (bottom right) | Adds a place ([section 4](#4-adding-places)). |
-| **ⓘ** (bottom left corner) | Map credits. |
-
-Only Japan is shown, from Hokkaido to Okinawa and the Ogasawara islands. Neighbouring countries are greyed out, so your map stays about Japan.
-<br clear="right">
+<table>
+<tr>
+<td width="280" valign="top"><img src="docs/images/menu-numbered.png" width="260" alt="The menu with numbered groups"></td>
+<td valign="top">
+<p><b>The ☰ menu</b></p>
+<table><tr><th>#</th><th>Entry</th><th>Section</th></tr><tr><td valign="top"><b>1</b></td><td valign="top"><b>Guide</b>: the built-in tour</td><td valign="top"><a href="#1-get-the-app">1</a></td></tr><tr><td valign="top"><b>2</b></td><td valign="top"><b>Nearby</b>, <b>Day plans</b></td><td valign="top"><a href="#10-on-the-trip-nearby-check-in-and-day-plans">10</a></td></tr><tr><td valign="top"><b>3</b></td><td valign="top"><b>Trips</b>, <b>Timeline &amp; photos</b>, <b>Year in review</b>, <b>Stamp book</b>, <b>Daily routes</b></td><td valign="top"><a href="#11-memories-trips-timeline-year-in-review-and-stamps">11</a>, <a href="#9-daily-routes">9</a></td></tr><tr><td valign="top"><b>4</b></td><td valign="top"><b>Lists</b></td><td valign="top"><a href="#12-lists">12</a></td></tr><tr><td valign="top"><b>5</b></td><td valign="top"><b>Offline maps</b>, <b>Backup &amp; transfer</b>, <b>About &amp; storage</b></td><td valign="top"><a href="#13-offline-backup-and-moving-between-devices">13</a></td></tr><tr><td valign="top"><b>6</b></td><td valign="top"><b>Tint visited prefectures</b>: a faint red wash on visited prefectures in Pins mode</td><td valign="top"><a href="#3-the-map-zoom-levels-and-pins">3</a></td></tr></table>
+</td>
+</tr>
+</table>
 
 ---
 
@@ -109,286 +106,414 @@ Only Japan is shown, from Hokkaido to Okinawa and the Ogasawara islands. Neighbo
 
 The map shows more detail the closer you zoom in.
 
-| Zoomed out: whole country | Region | City |
-|---|---|---|
-| ![Prefecture bubbles](docs/images/japan-overview.png) | ![Pins and groups](docs/images/region-pins.png) | ![Single pins and city level](docs/images/city-level.png) |
-| One **bubble per prefecture** with the number of places in it. **Green** bubbles contain visited places, **blue** ones only want-to-go places. Tap a bubble to zoom in. | Bubbles turn into **pins**. Pins very close to each other are grouped into a small **dark numbered circle**; tap it to zoom in. Prefecture borders and names stay visible. | Every pin on its own, with **city borders** (dashed) and **city names**. |
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/images/japan-overview.png" width="240" alt="Prefecture bubbles"></td>
+<td align="center" width="33%"><img src="docs/images/region-pins.png" width="240" alt="Pins and groups"></td>
+<td align="center" width="33%"><img src="docs/images/city-level.png" width="240" alt="Single pins and city level"></td>
+</tr>
+<tr>
+<td valign="top"><b>Whole country</b><br>One <b>bubble per prefecture</b> with its number of places. Green: has visited places. Blue: only want to go. Tap to zoom in.</td>
+<td valign="top"><b>Region</b><br>Bubbles turn into <b>pins</b>. Pins very close together become a <b>dark numbered circle</b>; tap it to zoom in.</td>
+<td valign="top"><b>City</b><br>Every pin on its own, with dashed <b>city borders</b> and <b>city names</b>.</td>
+</tr>
+</table>
 
-**The two kinds of pins:**
+**The two kinds of pins, up close:**
 
-| Pin | Meaning |
-|---|---|
-| Green, filled, with a ✓ | **Visited** |
-| Light, blue outline, with a ★ | **Want to go** |
+<table>
+<tr><td colspan="2" align="center"><img src="docs/images/pins-closeup.png" width="640" alt="A visited pin and a want-to-go pin"></td></tr>
+<tr>
+<td align="center" width="50%"><b>Visited</b>: green, filled, with a ✓</td>
+<td align="center" width="50%"><b>Want to go</b>: blue outline, with a ★</td>
+</tr>
+</table>
 
 The little picture inside a pin is the icon of the place's first tag: ⛩️ shrine, 🛕 temple, 🍜 food, ♨️ onsen, 🌲 nature, 🏯 castle and so on.
 
-**Tint:** with **☰ → Tint visited prefectures** switched on, prefectures where you have visited something get a faint red wash on the pin map, so you see your coverage even there.
+**Pins only show in Pins mode.** The other modes keep the map clear for their own drawing, so small prefectures such as Tokyo or Kagawa are never hidden under a bubble.
 
 ---
 
 ## 4. Adding places
 
-| ① Tap ＋ | ② Enter coordinates | ③ Outside Japan? |
-|---|---|---|
-| ![Add menu](docs/images/add-menu.png) | ![New place form](docs/images/add-coordinates.png) | ![Not in Japan warning](docs/images/not-in-japan.png) |
+Tap the red **＋**. There are four ways to place a pin:
 
-**Four ways to add a place** (the red **＋** button):
+<table>
+<tr>
+<td width="280" valign="top"><img src="docs/images/add-menu.png" width="260" alt="The Add a place menu"></td>
+<td valign="top">
+<table><tr><th></th><th>Way</th><th>What happens</th></tr><tr><td valign="top"><b>①</b></td><td valign="top"><b>From a photo</b></td><td valign="top">The pin goes where the photo was taken. The photos become a visit.</td></tr><tr><td valign="top"><b>②</b></td><td valign="top"><b>Tap on the map</b></td><td valign="top">You choose the spot.</td></tr><tr><td valign="top"><b>③</b></td><td valign="top"><b>Use my location</b></td><td valign="top">The pin goes where you stand (inside Japan only).</td></tr><tr><td valign="top"><b>④</b></td><td valign="top"><b>Enter coordinates</b></td><td valign="top">You type or paste a position.</td></tr></table>
+<p>A fifth button, <b>From a photo, via Files</b>, does the same as ① but opens your phone's file browser instead of the photo picker (see the tip under ①).</p>
+</td>
+</tr>
+</table>
 
-1. **From a photo:** pick one or more photos from your gallery. The pin goes where the first photo was taken (from the location the phone stored in it). The photos become a visit, dated from the photos.
-   - If one of your places is within 200 m, the app asks whether to **add the photos to that place** instead of making a new one.
-   - Photos without a location open the normal form, so you can place the pin yourself; the photos are still attached afterwards.
-2. **Tap on the map:** choose the spot yourself. You can also tap any empty spot on the map: the app shows which city and prefecture it is, with an **Add place here** button.
-3. **Use my location:** puts the pin where you are standing (only works inside Japan; allow location access the first time).
-4. **Enter coordinates:** type or paste a position. All of these work:
-   - `35.6595, 139.7005` (decimal degrees, as Google Maps shows them)
-   - `N35.6595 E139.7005`
-   - `35°39'34"N 139°42'02"E`
-   - a Google Maps link containing `@35.6595,139.7005` or `query=35.6595,139.7005`
+### ① From a photo
 
-   Press **Go**. The app shows the city and prefecture the point is in, and you can **drag the pin** on the map to fine-tune it.
+<table>
+<tr>
+<td align="center" width="50%"><img src="docs/images/add-from-photo.png" width="260" alt="Add the photos to Fushimi Inari?"></td>
+<td align="center" width="50%"><img src="docs/images/add-from-photo-visit.png" width="260" alt="The visit form with the photo attached"></td>
+</tr>
+<tr>
+<td valign="top"><b>Near a saved place?</b><br>Within 200 m of one of your places, the app asks whether to <b>add the photos to that place</b> or make a new one.</td>
+<td valign="top"><b>The photos become a visit</b><br>The visit date comes from the photos. Without a location in the photo, the normal form opens and the photos are attached afterwards.</td>
+</tr>
+</table>
 
-**Then fill in the form:**
-- **Name.**
-- **Status:** *Visited* or *Want to go*.
-- **Tags:** pick from Food, Café, Temple, Shrine, Castle, Nature, Mountain, Beach, Onsen, Shopping, Museum, Viewpoint, Nightlife, Stay and Station, or type your own.
-- **Notes** and a **link**.
+> **Tip, if the app says the photo has no location:** many phones remove the location when a photo is handed over through the built-in photo picker, even though the photo itself has it. Use **From a photo, via Files** and pick the photo from the *Pictures* or *DCIM* folder. On an iPhone, tap **Options** in the picker and switch **Location** on. Screenshots and photos received through chat apps never have a location.
 
-Press **Add place** to save.
+### ② to ④ Tap, location, coordinates
 
-| From a photo near a saved place | The photos become a visit |
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/images/add-tap-map.png" width="240" alt="Tap the map where the place is"></td>
+<td align="center" width="33%"><img src="docs/images/add-tap-spot.png" width="240" alt="Tapping an empty spot"></td>
+<td align="center" width="33%"><img src="docs/images/add-coordinates.png" width="240" alt="New place form with coordinates"></td>
+</tr>
+<tr>
+<td valign="top"><b>② Tap on the map</b><br>Choose <b>Tap on the map</b>, then tap the spot. You can still drag the pin afterwards.</td>
+<td valign="top"><b>Or tap any empty spot</b><br>Any time: the app names the city and prefecture and offers <b>Add place here</b>.</td>
+<td valign="top"><b>④ Enter coordinates</b><br>Press <b>Go</b>: the app shows the city and prefecture, and you can <b>drag the pin</b> to fine-tune it.</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="280" valign="top"><img src="docs/images/not-in-japan.png" width="260" alt="Not in Japan warning"></td>
+<td valign="top">
+<p><b>Japan only.</b> A pin must be on Japanese land, or at most about 1 km off the coast for harbours and beaches. Anything else is refused with a clear message, and there is no "add anyway". <b>③ Use my location</b> therefore only works while you are in Japan.</p>
+</td>
+</tr>
+</table>
+
+**Coordinates can be written in any of these ways:**
+
+| Format | Example |
 |---|---|
-| ![Add the photos to Fushimi Inari?](docs/images/add-from-photo.png) | ![The visit form with the photo attached](docs/images/add-from-photo-visit.png) |
+| Decimal degrees (as Google Maps shows them) | `35.6595, 139.7005` |
+| With letters | `N35.6595 E139.7005` |
+| Degrees, minutes, seconds | `35°39'34"N 139°42'02"E` |
+| A Google Maps link | contains `@35.6595,139.7005` or `query=35.6595,139.7005` |
 
-**Japan only.** A pin must be on Japanese land, or at most about 1 km off the coast for harbours and beaches. Anything else is refused with a clear message, and there is no "add anyway". If latitude and longitude look swapped, the app offers a one-tap **Swap them** fix. A decimal comma (`35,6595`) is refused because it is ambiguous; use a point.
+If latitude and longitude look swapped, the app offers a one-tap **Swap them**. A decimal comma (`35,6595`) is refused because it is ambiguous; use a point.
+
+**Then fill in the form:** **Name**, **Status** (*Visited* or *Want to go*), **Tags** (Food, Café, Temple, Shrine, Castle, Nature, Mountain, Beach, Onsen, Shopping, Museum, Viewpoint, Nightlife, Stay, Station, or your own), **Notes** and a **link**. Press **Add place**.
 
 ---
 
 ## 5. Places, visits and photos
 
-<img src="docs/images/place-card.png" align="right" width="260" alt="Place card">
+### The place card
 
-**Tap a pin** to open its **place card** (picture on the right):
-- **Photos:** swipe through them. The date label shows which visit each photo belongs to. Tap a photo for full screen with pinch-zoom.
-- **Visit chips:** *All photos*, or one visit at a time.
-- **The place:** name, city and prefecture in English and Japanese, status, tags, notes and link.
-- **Open in Google Maps:** for directions.
-- **Visits:** every visit with its date, note and number of photos.
-- **Edit:** rename, change status, tags, notes or link, **move the pin** (drag it or edit the coordinates), or **delete** the place.
-- **On your lists:** tap a list to add or remove the place ([section 10](#10-lists)).
-<br clear="right">
+<table>
+<tr>
+<td width="280" valign="top"><img src="docs/images/place-card-numbered.png" width="260" alt="Place card with numbered parts"></td>
+<td valign="top">
+<p>Tap a pin to open its card.</p>
+<table><tr><th>#</th><th>Part</th><th>What it does</th></tr><tr><td valign="top"><b>1</b></td><td valign="top"><b>Photos</b></td><td valign="top">Swipe from the oldest visit to the newest (your cover photo first). A date label shows the visit. Tap for full screen with pinch-zoom.</td></tr><tr><td valign="top"><b>2</b></td><td valign="top"><b>Visit chips</b></td><td valign="top"><i>All photos</i>, or one visit at a time.</td></tr><tr><td valign="top"><b>3</b></td><td valign="top"><b>Google Maps</b></td><td valign="top">Opens directions.</td></tr><tr><td valign="top"><b>4</b></td><td valign="top"><b>Edit</b></td><td valign="top">Rename, change status, tags, notes or link, <b>move the pin</b>, or <b>delete</b> the place.</td></tr><tr><td valign="top"><b>5</b></td><td valign="top"><b>Newest / Oldest first</b></td><td valign="top">Flips the order of the visits. The app remembers it, and the Timeline uses it too.</td></tr><tr><td valign="top"><b>6</b></td><td valign="top"><b>A visit</b></td><td valign="top">Its date, note and number of photos. Tap to edit it.</td></tr></table>
+<p>Further down the card: tags, notes, the link, and <b>On your lists</b> / <b>On your day plans</b> chips to add the place to one or take it off again (<a href="#12-lists">12</a>, <a href="#10-on-the-trip-nearby-check-in-and-day-plans">10</a>).</p>
+</td>
+</tr>
+</table>
 
-<img src="docs/images/checkin.png" align="right" width="260" alt="Check-in button on a want-to-go place">
+### Quick check-in
 
-**Quick check-in.** A want-to-go place has a big **I'm here now – check in** button. One tap adds a visit dated today, marks the place visited and opens the visit so you can add photos straight away.
+<table>
+<tr>
+<td width="280" valign="top"><img src="docs/images/checkin.png" width="260" alt="Check-in button on a want-to-go place"></td>
+<td valign="top">
+<p>A <i>want to go</i> place has a big <b>I'm here now – check in</b> button.</p>
+<ul><li>One tap adds a visit dated today, marks the place <i>visited</i> and opens the visit, so you can add photos at once.</li><li>Within 300 m of a want-to-go place, a bar at the bottom offers the check-in by itself. This only happens when the app is already allowed to use your location; it never asks just for this.</li></ul>
+</td>
+</tr>
+</table>
 
-If you open the app within 300 m of one of your want-to-go places, a bar at the bottom offers the check-in by itself. This only happens when the app is already allowed to use your location; it never asks just for this.
-<br clear="right">
+### Visits and their photos
 
-<img src="docs/images/visit-form.png" align="right" width="260" alt="Visit form">
+<table>
+<tr>
+<td width="280" valign="top"><img src="docs/images/visit-form-numbered.png" width="260" alt="Visit form with numbered parts"></td>
+<td valign="top">
+<p>A place can have many visits, each with its own <b>date</b>, <b>note</b> and <b>photos</b>, so the photos from 2024 never mix with the ones from 2026. Tap <b>Add visit &amp; photos</b>.</p>
+<table><tr><th>#</th><th>Part</th><th>What it does</th></tr><tr><td valign="top"><b>1</b></td><td valign="top"><b>Date</b></td><td valign="top">Suggested from your photos.</td></tr><tr><td valign="top"><b>2</b></td><td valign="top"><b>Add photos</b></td><td valign="top">Pick from the gallery or take new ones with the camera. New photos are put in the order they were taken.</td></tr><tr><td valign="top"><b>3</b></td><td valign="top"><b>Sort by time taken</b></td><td valign="top">Puts them back in that order after you moved some.</td></tr><tr><td valign="top"><b>4</b></td><td valign="top"><b>★</b></td><td valign="top">Makes the photo the place's <b>cover</b>.</td></tr><tr><td valign="top"><b>5</b></td><td valign="top"><b>‹ ›</b></td><td valign="top">Moves the photo; the slider on the place card follows.</td></tr><tr><td valign="top"><b>6</b></td><td valign="top"><b>Caption</b></td><td valign="top">A line of text under the photo.</td></tr></table>
+<p>Adding a visit to a <i>want to go</i> place turns it into <i>visited</i>. <b>Delete visit</b> is at the bottom of the form.</p>
+</td>
+</tr>
+</table>
 
-**Visits.** A place can have many visits, each with its own **date**, **note** and **photos**, so the photos from 2024 never mix with the ones from 2026. Tap **Add visit & photos**, then:
-- pick photos from the gallery or take new ones with the camera;
-- the **date is suggested from the photos** themselves;
-- tap **★** on a photo to make it the place's **cover**;
-- type a **caption** under a photo;
-- use **‹ ›** to change the order.
+### What the app stores of your photos
 
-Adding a visit to a *want to go* place turns it into *visited*. To delete a visit, open it and tap **Delete visit**.
-
-**About photos:**
-- The app keeps a resized copy: at most 1280 px on the long side, about 150–300 KB, plus a small thumbnail. Your originals stay untouched in your gallery.
-- Location data (GPS) is removed from the stored copies.
-- Rough storage: 3,000–5,000 photos take about 0.6–1 GB.
-<br clear="right">
+| | |
+|---|---|
+| **A smaller copy** | At most 1280 px on the long side, about 150–300 KB, plus a thumbnail. Your originals stay untouched in your gallery. |
+| **No location** | GPS data is removed from the stored copies. |
+| **Space** | A 3–6 MB phone photo becomes about 0.2 MB, so 1,000 photos take about 0.2–0.35 GB and 3,000–5,000 photos about 0.6–1 GB. |
+| **In a backup** | *Everything* contains these smaller copies, so it is about as large as the app's photo storage. *Only new photos* keeps later backups small. |
 
 ---
 
 ## 6. Search and filters
 
-<img src="docs/images/search.png" align="right" width="260" alt="Search">
-
-Tap the **search bar**. It searches only **your own places**: names, notes, tags, cities and prefectures, in English or Japanese. Typos are fine (*"temle"* still finds temples).
-
-**Filters** narrow the list down by **status**, **prefecture**, **tag** and **year** of visit. Tap a result to fly to it and open its card.
-
-The **All / Visited / Want to go** chips under the search bar filter the pins on the map itself.
-<br clear="right">
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/images/search-typo.png" width="240" alt="Search finds temples although the word is misspelled"></td>
+<td align="center" width="33%"><img src="docs/images/search-filters.png" width="240" alt="Search filtered by status and tag"></td>
+<td align="center" width="33%"><img src="docs/images/filter-want.png" width="240" alt="The map showing only want-to-go places"></td>
+</tr>
+<tr>
+<td valign="top"><b>Search</b><br>Tap the search bar and type. It searches <b>your own places</b>: names, notes, tags, cities and prefectures, in English or Japanese. Typos are fine: <i>"temle"</i> finds temples.</td>
+<td valign="top"><b>Filters</b><br>Narrow the results by <b>status</b>, <b>prefecture</b>, <b>tag</b> and <b>year</b> of visit. Tap a result to fly there and open its card.</td>
+<td valign="top"><b>Filter the map itself</b><br><b>All / Visited / Want to go</b> under the search bar hide the other pins on the map.</td>
+</tr>
+</table>
 
 ---
 
 ## 7. Visited Japan
 
-Tap **Visited Japan** (bottom left) to see how much of Japan you have covered.
+Tap **Visited** in the mode switch to see how much of Japan you have covered.
 
-| Prefectures | Cities |
+<table>
+<tr>
+<td align="center" width="50%"><img src="docs/images/visited-prefectures.png" width="260" alt="Visited prefectures"></td>
+<td align="center" width="50%"><img src="docs/images/visited-cities.png" width="260" alt="Visited cities"></td>
+</tr>
+<tr>
+<td valign="top"><b>Prefectures</b><br>The number and percentage of the <b>47 prefectures</b>, a list of your areas with their place counts, and the prefectures you haven't visited yet.</td>
+<td valign="top"><b>Cities</b><br>The same for the <b>1,747 cities, towns and villages</b>. Switch between the two at the top of the panel.</td>
+</tr>
+</table>
+
+| Colour | Meaning |
 |---|---|
-| ![Visited prefectures](docs/images/visited-prefectures.png) | ![Visited cities](docs/images/visited-cities.png) |
+| ⬜ **Grey** | Not visited yet. |
+| 🟦 **Light blue** | Only want-to-go places. |
+| 🟥 **Red** | Visited. Darker with more places: 1, 2–3, 4–9, 10+. |
 
-**Colours:**
-- **Grey:** not visited yet.
-- **Light blue:** only want-to-go places.
-- **Red:** visited. It gets darker with more places: 1, 2–3, 4–9, 10+.
-
-**The panel shows:**
-- the number and percentage of the **47 prefectures** and **1,747 cities, towns and villages** you have visited;
-- a list of your areas with their place counts;
-- the prefectures you haven't visited yet.
-
-Switch between **Prefectures** and **Cities** at the top. Tap an area on the map or in the list to see your places there.
-
-An area counts as visited as soon as one place in it is *visited*. Big cities such as Osaka or Yokohama count as one area; Tokyo's 23 wards each count separately.
+- **Tap an area** on the map or in the list to see your places there; tap a place to go back to **Pins** with it open.
+- **No pins here**, so even the smallest prefecture shows its colour. To see them anyway, tick **Show pins on top of the colours**; the app remembers it.
+- An area counts as visited as soon as one place in it is *visited*. Big cities such as Osaka or Yokohama count as one area; Tokyo's 23 wards each count separately.
 
 ---
 
-## 8. On the trip: nearby, check-in and day plans
+## 8. Trip graph
 
-### Nearby
+Tap **Trip graph** in the mode switch to see **how much of Japan your trips cover**. It is not the order you travelled in: it is one network that grows with every trip.
 
-<img src="docs/images/nearby.png" align="right" width="260" alt="Nearby list">
+<table>
+<tr>
+<td align="center" width="50%"><img src="docs/images/graph-overview.png" width="260" alt="Cities of all trips as one network"></td>
+<td align="center" width="50%"><img src="docs/images/graph-city.png" width="260" alt="The stops in Kyoto as a tree from the centre"></td>
+</tr>
+<tr>
+<td valign="top"><b>All trips</b><br>Every city with a stop is a <b>dot</b>, at the middle of your visited places there. A city on several trips is split into those trips' colours, like a small pie, and grows with the number of trips. <b>Lines</b> only join cities that were on the same trip, in that trip's colour.</td>
+<td valign="top"><b>Zoomed into a city</b><br>Its stops appear as small dots, joined in a tree that grows from the city centre (a grey dot, or the stop that sits right on it, marked "centre"). A place visited more than once says so: "Kinkaku-ji · 2 visits".</td>
+</tr>
+</table>
 
-**☰ → Nearby** lists your places by distance from where you are now: "1.2 km · Nikko Toshogu". It starts with your **want-to-go** places; switch to *Visited* or *All*, and filter by a tag (for example only 🍜 food). Tap a place to fly there and open it; **Update** measures again after you have moved.
+| You want to | Do this |
+|---|---|
+| See the trips of one city | **Tap its dot**: it lists the trips and the places you visited there. |
+| Zoom into a city | Zoom in, or tap its dot → **Zoom into the city**. |
+| Choose which trips | Tick them in the panel (or **☰ → Trips**). With none ticked, all are shown. |
+| Watch the network grow | Press **▶** or drag the **year slider**. |
+| Stop nearby cities from merging | Switch off **Merge cities that would overlap**. Zoomed out, such cities show as one ("Kyoto-shi area"). |
 
-If your location isn't available (for example on a PC), distances are measured from the middle of the map instead, and the panel says so.
-<br clear="right">
+- **With one trip ticked,** the line follows the order you travelled. With several, the app joins neighbouring cities, so there are no lines across the whole country.
+- **Cities you only passed through** on the train don't count.
+- **Colours:** new trips get one of eight colours that stay easy to tell apart, also with colour blindness; each gets the colour used least so far. You can pick your own in the trip's settings.
 
-### Day plans
+---
 
-<img src="docs/images/day-plan.png" align="right" width="260" alt="A day plan with its route">
+## 9. Daily routes
 
-**☰ → Day plans** turns your wish list into a plan for one day:
+A **daily route** is a path you took again and again, for example *host family → walk to the station → train → walk to the language school*. You draw it once, and the app keeps it as clean lines on the map, also offline.
+
+<table>
+<tr>
+<td align="center" width="50%"><img src="docs/images/route-builder.png" width="260" alt="The route builder after the train part"></td>
+<td align="center" width="50%"><img src="docs/images/daily-route.png" width="260" alt="Walk, train and indoor parts with two photos"></td>
+</tr>
+<tr>
+<td valign="top"><b>Drawing a route</b><br><b>☰ → Daily routes → New route</b>, tap the start, then add one part after the other. The panel lists the parts; <b>Undo</b> removes the last one.</td>
+<td valign="top"><b>The finished route</b><br>Dotted <b>walking</b> parts, a solid <b>train</b> part in the line's colour with a dot at each station, thin dashes for the <b>indoor</b> part, and photos on the line.</td>
+</tr>
+</table>
+
+**The three kinds of parts:**
+
+| Part | How to draw it |
+|---|---|
+| **Walk** | Tap where the walk ends. The street path is looked up for you (online, free OpenStreetMap service). |
+| **Train** | Type the stations and the line's name, pick its colour, tap the station where you get off. The app follows the **rail lines already in the map**. If it picked a parallel line, tap **Pick another line** and then a point on the right track. |
+| **Indoor / by hand** | For station tunnels or buildings. Tap point after point, give it a label such as **36F**, press **Finish part**. |
+
+**Start:** tap the house or hotel. You can type an address to jump there first, but addresses in Japan are often only found to the block, so zoom in and tap the exact spot. **Finish:** give the route a name, choose its **trip**, **Save**. Only the finished lines are kept, so a saved route shows offline too.
+
+**Photos and display**
+
+| | |
+|---|---|
+| **Add photos** | Open a route → **Add photos**. A photo with a location lands on the line where it was taken; for one without, tap the line. **Walk through** steps from photo to photo. Route photos never count as places and stay out of search, stamps and the photo wall. |
+| **Where routes show** | In **Routes** mode, with a switch per route (and **Solo** for one). A route belongs to a trip and has no date of its own: tick that trip in **☰ → Trips** and its routes show on the Pins map too. |
+
+---
+
+## 10. On the trip: nearby, check-in and day plans
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/images/nearby.png" width="240" alt="Nearby list"></td>
+<td align="center" width="33%"><img src="docs/images/day-plan.png" width="240" alt="A day plan with its route"></td>
+<td align="center" width="33%"><img src="docs/images/add-from-map.png" width="240" alt="Add from map: two pins selected"></td>
+</tr>
+<tr>
+<td valign="top"><b>Nearby</b><br><b>☰ → Nearby</b> lists your places by distance from you: "1.2 km · Nikko Toshogu". Starts with <i>want to go</i>; filter by status or tag. Tap a place to fly there. Without location (on a PC), distances are measured from the middle of the map.</td>
+<td valign="top"><b>Day plans</b><br><b>☰ → Day plans</b> turns your wish list into one day: a <b>dashed line with numbered stops</b> and the total straight-line distance. Works offline.</td>
+<td valign="top"><b>Add from map</b><br>The panel shrinks to a bar and tapping a pin <b>adds</b> it: selected pins get a ring and a number. Tap again to take it out. <b>Done</b> saves, <b>Cancel</b> leaves the plan as it was.</td>
+</tr>
+</table>
+
+**Building a day plan:**
 
 1. **Create** a plan, e.g. "Kyoto day 1", with an optional date.
-2. **Add stops:** type a name, or pick from the suggested want-to-go places.
-3. **Best order** puts the stops in a short route. **Best order from where I am** starts the route at your current position. You can still move stops up and down by hand.
-4. The plan is drawn on the map as a **dashed line with numbered stops**, with the total straight-line distance.
-5. **Open route in Google Maps** opens the whole day as one route with turn-by-turn directions by *train & bus*, *walking* or *car* (Google takes up to 11 stops in one link).
+2. **Add stops:** **Add from map**, type a name, or pick from the suggested want-to-go places.
+3. **Best order** makes a short route; **Best order from where I am** starts at your position. You can still move stops by hand.
+4. **Open route in Google Maps** opens the day as one route with directions by *train & bus*, *walking* or *car* (up to 11 stops per link; needs internet).
 
-Plans work offline; only the Google Maps directions need internet.
-<br clear="right">
+**Lists** have the same *Add from map* button. The All / Visited / Want to go filter still works while you tap, so you can show only your want-to-go pins.
 
 ---
 
-## 9. Memories: trips, timeline, year in review and stamps
+## 11. Memories: trips, timeline, year in review and stamps
 
 ### Trips
 
-| Your trips | A trip on the map |
-|---|---|
-| ![Trip list with suggestions](docs/images/trips.png) | ![A trip drawn as a numbered route](docs/images/trip-route.png) |
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/images/trips.png" width="240" alt="Trip list with tick boxes"></td>
+<td align="center" width="33%"><img src="docs/images/trip-route.png" width="240" alt="A trip drawn as a numbered route"></td>
+<td align="center" width="33%"><img src="docs/images/trip-highlight.png" width="240" alt="Two trips with the chip at the top"></td>
+</tr>
+<tr>
+<td valign="top"><b>Your trips</b><br>A trip is a name, a start date, an end date and a colour. Every visit between those dates belongs to it. The app also <b>suggests trips</b> from visits close together in time.</td>
+<td valign="top"><b>A trip on the map</b><br>Its visits as a numbered list and as a <b>coloured route</b> from stop to stop, with days, places, prefectures, distance and its daily routes.</td>
+<td valign="top"><b>Trips kept on the map</b><br><b>Tick</b> trips to keep them visible after closing the panel. The chip at the top says which; <b>✕</b> clears it. The app remembers the ticks.</td>
+</tr>
+</table>
 
-**☰ → Trips.** A trip is a name, a start date, an end date and a colour: every visit between those dates belongs to it, so you never have to add visits to a trip one by one.
+**☰ → Trips.** **Edit** changes the name, dates or colour (eight colourblind-safe colours, or your own). Deleting a trip keeps all its visits.
 
-- **New trip**, or tap a **suggestion**: the app proposes trips from visits that are close together in time and don't belong to a trip yet.
-- **Open a trip** to see its visits in date order as a numbered list, and on the map as a **coloured route** from stop to stop. While a route is shown, the count bubbles step aside so the numbers are easy to read.
-- Each trip shows its number of days, places and prefectures and the straight-line distance travelled.
-- **Edit** changes the name, dates or colour; deleting a trip keeps all its visits.
+### Timeline, photo wall, year in review and stamps
 
-### Timeline and photo wall
-
-| Timeline | Photo wall |
-|---|---|
-| ![Visits by month with trip labels](docs/images/timeline.png) | ![All photos as a grid](docs/images/photo-wall.png) |
-
-**☰ → Timeline & photos** shows every visit in date order, grouped by month, with the trip it belongs to and its photos. Switch to **Photo wall** for all your photos as one grid. Both can be filtered by year; tap anything to open the place.
-
-### Year in review
-
-<img src="docs/images/year-in-review.png" align="right" width="260" alt="Year in review">
-
-**☰ → Year in review** turns your visits into numbers for one year (or all time):
-- places, prefectures, visits and photos;
-- prefectures you visited for the first time that year;
-- your furthest points north, south, east and west;
-- what you did most (top tags) and your busiest month;
-- a bar chart of places per year.
-
-**Share a summary card** makes a picture of the year ("My 2024 in Japan") and opens the share menu on the phone, or downloads it on a PC.
-<br clear="right">
-
-### Stamp book
-
-<img src="docs/images/stamp-book.png" align="right" width="260" alt="Stamp book">
-
-**☰ → Stamp book** has a stamp for each of the 47 prefectures, in the style of the red ink stamps you collect at Japanese stations and temples. A stamp is filled in with the month of your **first visit** to that prefecture; the others wait, greyed out. Stamps are grouped by region, with your progress per region. Tap a stamp to see that prefecture on the map.
-
-When a visit gives you a **new prefecture**, a message tells you ("New stamp: Nara – 8 of 47"); completing a whole region is celebrated too.
-<br clear="right">
+<table>
+<tr>
+<td align="center" width="25%"><img src="docs/images/timeline.png" width="190" alt="Visits by month with trip labels"></td>
+<td align="center" width="25%"><img src="docs/images/photo-wall.png" width="190" alt="All photos as a grid"></td>
+<td align="center" width="25%"><img src="docs/images/year-in-review.png" width="190" alt="Year in review"></td>
+<td align="center" width="25%"><img src="docs/images/stamp-book.png" width="190" alt="Stamp book"></td>
+</tr>
+<tr>
+<td valign="top"><b>Timeline</b><br><b>☰ → Timeline & photos</b>: every visit by month, with its trip and photos. Filter by year.</td>
+<td valign="top"><b>Photo wall</b><br>The same panel, <b>Photo wall</b> tab: all photos as one grid. Tap one to open the place.</td>
+<td valign="top"><b>Year in review</b><br>Places, prefectures, visits and photos of a year, your furthest points, top tags, busiest month. <b>Share a summary card</b> makes a picture.</td>
+<td valign="top"><b>Stamp book</b><br>A stamp for each of the 47 prefectures, filled in with the month of your first visit. A message announces every new stamp.</td>
+</tr>
+</table>
 
 ---
 
-## 10. Lists
+## 12. Lists
 
-| Your lists | A list | The map showing one list |
-|---|---|---|
-| ![Lists](docs/images/lists.png) | ![One list with its ranking](docs/images/list.png) | ![Only the places on one list](docs/images/list-filter.png) |
-
-**☰ → Lists** keeps your own collections across places, such as "Ramen to try", "Onsen ranking" or "With the kids". Tags say what a place *is*; lists say what *you* want to do with it.
-
-- **Create** a list with a name and an emoji.
-- **Add places** by typing their name, or from a place's card (*On your lists*).
-- The **order is your ranking**: move places up and down.
-- **Show only this list on the map:** the map then shows just those places, with a chip at the top (tap ✕ to show everything again).
-- **Share** sends the list as text with a Google Maps link for each place, through the phone's share menu (or copies it on a PC).
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/images/lists.png" width="240" alt="Lists"></td>
+<td align="center" width="33%"><img src="docs/images/list.png" width="240" alt="One list with its ranking"></td>
+<td align="center" width="33%"><img src="docs/images/list-filter.png" width="240" alt="Only the places on one list"></td>
+</tr>
+<tr>
+<td valign="top"><b>Your lists</b><br><b>☰ → Lists</b> keeps your own collections, such as "Ramen to try" or "Onsen ranking". Tags say what a place <i>is</i>; lists say what <i>you</i> want to do with it.</td>
+<td valign="top"><b>One list</b><br>Add places with <b>Add from map</b>, by name, or from a place card. The <b>order is your ranking</b>: move places up and down.</td>
+<td valign="top"><b>On the map</b><br><b>Show only this list on the map</b> hides everything else; the chip at the top brings it back (<b>✕</b>). <b>Share</b> sends the list as text with a Google Maps link per place.</td>
+</tr>
+</table>
 
 ---
 
-## 11. Offline, backup and moving between devices
+## 13. Offline, backup and moving between devices
 
-| Menu | Offline maps | Backup & transfer | About & storage |
-|---|---|---|---|
-| ![Menu](docs/images/menu.png) | ![Offline maps](docs/images/offline-maps.png) | ![Backup](docs/images/backup.png) | ![About](docs/images/about.png) |
+<table>
+<tr>
+<td align="center" width="25%"><img src="docs/images/menu.png" width="190" alt="Menu"></td>
+<td align="center" width="25%"><img src="docs/images/offline-maps.png" width="190" alt="Offline maps"></td>
+<td align="center" width="25%"><img src="docs/images/backup.png" width="190" alt="Backup and transfer"></td>
+<td align="center" width="25%"><img src="docs/images/about.png" width="190" alt="About and storage"></td>
+</tr>
+<tr>
+<td valign="top"><b>☰ menu</b><br>All three are in the lower half.</td>
+<td valign="top"><b>Offline maps</b><br>Download regions of the street map.</td>
+<td valign="top"><b>Backup & transfer</b><br>Export and import one <code>.zip</code>.</td>
+<td valign="top"><b>About & storage</b><br>Space used, storage protection, sample places.</td>
+</tr>
+</table>
 
 ### Offline
 
-These always work without internet:
-- the app itself,
-- Japan's outline, prefecture and city borders and names,
-- all your places, visits and photos.
+| Always works without internet | Needs internet |
+|---|---|
+| The app itself · Japan's outline, borders and names · all your places, visits and photos · Visited Japan · Trip graph · saved daily routes | The **street map** in areas you haven't downloaded · drawing the walking part of a *new* daily route |
 
-The **street map** comes from the internet. Areas you have looked at are kept for a while (up to about 4,000 map tiles or 60 days). **Before a trip, download the region:**
+Areas you have looked at stay cached for a while (about 4,000 tiles or 60 days). **Before a trip, download the region:**
 
 1. **☰ → Offline maps.**
-2. Pick a region:
-   - *All of Japan* (overview detail),
-   - Hokkaido, Tohoku, Kanto, Chubu, Kansai, Chugoku, Shikoku, Kyushu or Okinawa,
-   - or *Area currently on screen*.
-3. Pick the detail level (zoom 8 to 14). The app shows an **estimated size** first. Sea-only areas are skipped.
-4. Tap **Download** and stay on Wi-Fi until it finishes. You can cancel at any time, and delete downloaded regions on the same screen.
+2. Pick a region: *All of Japan*, Hokkaido, Tohoku, Kanto, Chubu, Kansai, Chugoku, Shikoku, Kyushu, Okinawa, or *Area currently on screen*.
+3. Pick the detail level (zoom 8 to 14). The app shows an **estimated size** first.
+4. Tap **Download** and stay on Wi-Fi. You can cancel any time and delete regions on the same screen.
 
-<img src="docs/images/offline-kyoto.png" align="right" width="220" alt="Street map of Kyoto shown offline">
-
-**Tested:** the picture on the right is central Kyoto after downloading it at street detail, with the browser switched **offline** and the app reloaded: streets, names and road numbers all come from the download. Areas you haven't downloaded show only Japan's outline, borders and your pins.
-<br clear="right">
+<table>
+<tr>
+<td width="240" valign="top"><img src="docs/images/offline-kyoto.png" width="220" alt="Street map of Kyoto shown offline"></td>
+<td valign="top">
+<p><b>What to download</b> (sizes measured against the real map server, November 2026):</p>
+<table><tr><th>What</th><th>Detail</th><th>About</th></tr><tr><td valign="top"><b>All of Japan</b></td><td valign="top">overview</td><td valign="top"><b>15 MB</b>. Do this first.</td></tr><tr><td valign="top"><b>A region you will visit</b>, e.g. Kansai</td><td valign="top"><i>Streets (zoom 13)</i></td><td valign="top"><b>70–120 MB</b></td></tr><tr><td valign="top"><b>The city you will walk around</b></td><td valign="top"><i>Area currently on screen</i> at <i>Full detail (zoom 14)</i></td><td valign="top"><b>a few tens of MB</b></td></tr><tr><td valign="top"><b>A remote trip</b> (Okinawa, Hokkaido, Yakushima)</td><td valign="top"><i>Streets (zoom 13)</i></td><td valign="top"><b>60–170 MB</b></td></tr></table>
+<p><b>A sensible set for Tokyo, Kyoto and Osaka:</b> <i>All of Japan</i> + <i>Kanto</i> and <i>Kansai</i> at <i>Streets</i> + the centre of your base city at <i>Full detail</i>, roughly <b>230–280 MB</b>. Cities are the expensive part, so the app's own estimate is a rough figure. Delete the regions after the trip if you need the space.</p>
+<p><b>Tested:</b> the picture on the right is central Kyoto after downloading it at street detail, with the browser switched <b>offline</b> and the app reloaded.</p>
+</td>
+</tr>
+</table>
 
 ### Backup and moving between phone and PC
 
-Everything lives on the device, so a backup is a single `.zip` file you move yourself:
+Everything lives on the device, so a backup is one `.zip` file that you move yourself.
 
-1. On the device with the changes: **☰ → Backup & transfer → Export backup file**. Pick what to include:
-   - **Everything:** use this the first time.
-   - **Only new photos:** all places and visits, but only the photos added since the last export. Much smaller.
-   - **Without photos:** places, visits and notes only.
+| Step | Where | What to do |
+|---|---|---|
+| **1. Export** | The device with the changes | **☰ → Backup & transfer → Export backup file**. On a **phone** the share menu opens (Google Drive, Nearby Share, email, a chat with yourself); on a **PC** the file downloads. |
+| **2. Import** | The other device | **☰ → Backup & transfer → Import backup file**, pick the zip. |
 
-   On the **phone** the Android share menu opens: send the file to Google Drive, Nearby Share, email or a chat with yourself. On the **PC** the file is downloaded.
-2. On the other device: **☰ → Backup & transfer → Import backup file** and pick the zip.
+**Which photos to include when exporting:**
 
-**Import merges, it never wipes:**
-- If the same place was changed on both devices, the **newest edit wins**.
-- **Deletions** are carried over too.
-- Importing the same file twice changes nothing.
-- The summary shows what was added, updated and deleted.
+| Option | Use it |
+|---|---|
+| **Everything** | The first time. |
+| **Only new photos** | Later: all places and visits, but only the photos added since the last export. Much smaller. |
+| **Without photos** | Places, visits and notes only. |
+
+**Import merges, it never wipes:** the newest edit of a place wins, deletions are carried over, importing the same file twice changes nothing, and a summary shows what was added, updated and deleted. Backups from older versions of the app still import.
 
 ### Keep your data safe
 
-- **About & storage** shows how much space the app uses, and whether the browser has agreed to **protect** the storage from automatic clean-up. The app asks for this protection after your first saved place.
-- Clearing your browser's site data deletes the app's data too. **Keep a recent export.**
+- **About & storage** shows the space used and whether the browser has agreed to **protect** the storage from automatic clean-up (the app asks after your first saved place).
+- Clearing your browser's site data deletes the app's data too, so **keep a recent export**. The Backup panel reminds you after 30 days.
+- There is **no automatic sync** between devices.
 
 ---
 
-## 12. Your own places and pictures
+## 14. Your own places and pictures
 
-You can add places in the app one by one. You can also write them in one file on your PC and import them in one go. The same file also produces all the pictures in this README.
+You can add places in the app one by one, or write them in one file on your PC and import them all at once. The same file produces the pictures in this README: they show **placeholder places** (public landmarks), so nothing private is ever published. Your own `my-places/` folder is listed in [`.gitignore`](.gitignore) and never leaves your PC.
 
 ```
 my-places/
@@ -401,60 +526,30 @@ my-places/
         └── …
 ```
 
-1. **Edit `my-places/places.json`.** Besides places, it can hold your **trips**, **lists** and **day plans**, so they come along with the import. Replace the placeholder places with your own. Every place needs an `id` (lowercase, dashes), a `title`, `lat`/`lng` and a `status` (`visited` or `want`). See [my-places/README.md](my-places/README.md) for every field.
-2. **Put your photos** in `my-places/photos/<id>/` and list their file names under the visit.
-3. **Build the import file:**
-   ```bash
-   npm run places
-   ```
-   This checks every position (it must be on Japanese land), resizes the photos exactly like the app, and writes `my-places/my-places.zip`.
-4. **Import it** in the app: **☰ → Backup & transfer → Import backup file**. Doing this again later *updates* the same places instead of adding copies.
-5. **Rebuild the README pictures** from your places (needs Google Chrome and internet):
-   ```bash
-   npm run screenshots
-   ```
-
-> **Private photos:** if the project is public on GitHub, everything in `my-places/` is public too. Decide before you commit your own photos; [`.gitignore`](.gitignore) is where to exclude them.
+| Step | What to do |
+|---|---|
+| **1. Fill in** | Edit `my-places/places.json`: replace the placeholder places with your own. It can also hold **trips**, **lists** and **day plans**. Every place needs an `id` (lowercase, dashes), a `title`, `lat`/`lng` and a `status` (`visited` or `want`). `my-places/README.md` describes every field. |
+| **2. Photos** | Put them in `my-places/photos/<id>/` and list their file names under the visit. |
+| **3. Build** | `npm run places` checks every position (it must be on Japanese land), resizes the photos like the app does, and writes `my-places/my-places.zip`. |
+| **4. Import** | In the app: **☰ → Backup & transfer → Import backup file**. Doing this again later *updates* the same places instead of adding copies. |
+| **5. Pictures** (optional) | `npm run screenshots` rebuilds the README pictures from your places (needs Google Chrome and internet). |
 
 ---
 
-## 13. On a PC
+## 15. On a PC
 
 On a wide screen the place card and all panels open as a **side panel** next to the map, so you can keep browsing while a place is open.
 
-![The app on a PC with a place open](docs/images/desktop-place-card.png)
-
-![Visited Japan on a PC](docs/images/desktop-visited-japan.png)
-
----
-
-## 14. Troubleshooting
-
-| Problem | What to do |
-|---|---|
-| Japan's outline shows, but no streets or labels | You are offline in an area you haven't downloaded, or the map server is unreachable. Your pins and the overview still work. Download the region under **Offline maps** next time. |
-| "You are not in Japan right now" | *Use my location* only works inside Japan. Use *Tap on the map* or *Enter coordinates*. |
-| Location doesn't work | Allow location for Chrome: Android **Settings → Apps → Chrome → Permissions → Location**, and turn on the phone's location. |
-| Photos are missing after an import | The file was exported *Without photos* or *Only new photos*. Export **Everything** once on the other device and import that. |
-| Sharing the backup fails on the phone | Very large files can't always be shared. The app then saves the file to **Downloads**; upload it from the Files app. |
-| `npm run places` says a place "is not on Japanese land" | Check the numbers. Latitude comes first (Japan: about 24–45), then longitude (about 123–146). |
-| Data disappeared | The browser's storage was cleared. Import your last backup. Check *About & storage* that storage is protected. |
-| The published site shows 404 or a blank page | See the troubleshooting table in [docs/SETUP.md](docs/SETUP.md#12-troubleshooting). |
-
----
-
-## 15. Limitations
-
-- **No automatic sync** between devices; you move a backup file yourself.
-- **Browser storage can be cleared** by "clear browsing data", or when space runs out and storage isn't protected. Keep a recent export.
-- **Large backups:** thousands of photos make a file of about 1 GB, which some share targets refuse; the app downloads it instead.
-- **Simplified borders:** points right next to a border may be counted in the neighbouring city, and tiny islands look coarse.
-- **Boundary data is from 2021,** so later municipal mergers are missing.
-- **No pins on open water** more than about 1 km from the coast (a ferry mid-crossing, for example).
-- **Offline download sizes** are rough estimates.
-- **English interface only.**
-
-Feature proposals for later and the technical details are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#feature-proposals).
+<table>
+<tr>
+<td align="center" width="50%"><img src="docs/images/desktop-place-card.png" width="420" alt="The app on a PC with a place open"></td>
+<td align="center" width="50%"><img src="docs/images/desktop-visited-japan.png" width="420" alt="Visited Japan on a PC"></td>
+</tr>
+<tr>
+<td align="center">A place open next to the map</td>
+<td align="center">Visited Japan</td>
+</tr>
+</table>
 
 ---
 
@@ -465,4 +560,5 @@ Feature proposals for later and the technical details are in [docs/DEVELOPMENT.m
 - **Boundaries:** 「国土数値情報（行政区域データ）」, Ministry of Land, Infrastructure, Transport and Tourism (MLIT), processed by SmartNews Media Research Institute. The MLIT credit must stay visible; it is shown in the app's ⓘ and About panel.
 - **Romanised names:** [geolonia/japanese-addresses](https://github.com/geolonia/japanese-addresses).
 - **Other countries' outlines:** [Natural Earth](https://www.naturalearthdata.com), public domain.
-- Built with MapLibre GL JS, Svelte, Vite, Dexie, Workbox, Turf, Fuse.js, PhotoSwipe, fflate, exifr and browser-image-compression.
+- **Walking paths** while drawing a daily route: the OpenStreetMap foot router of [FOSSGIS](https://routing.openstreetmap.de). **Address search:** [Nominatim](https://nominatim.openstreetmap.org). Both © OpenStreetMap contributors.
+- Built with MapLibre GL JS, Svelte, Vite, Dexie, Workbox, Turf, Fuse.js, PhotoSwipe, fflate, exifr, browser-image-compression and d3-delaunay.

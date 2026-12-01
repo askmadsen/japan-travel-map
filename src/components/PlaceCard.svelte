@@ -1,9 +1,10 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
   import { db, uid, type Photo } from '../lib/db';
-  import { app } from '../lib/state.svelte';
+  import { app, saveSetting } from '../lib/state.svelte';
   import { tagIcon, tagLabel } from '../lib/tags';
   import { formatDate } from '../lib/messages';
+  import { orderPhotos } from '../lib/travel';
   import Sheet from './Sheet.svelte';
   import PhotoCarousel from './PhotoCarousel.svelte';
   import Icon from './Icon.svelte';
@@ -26,17 +27,28 @@
     visitFilter = 'all';
   });
 
-  const shown = $derived.by(() => {
-    const order = new Map(visits.map((v, i) => [v.id, i]));
-    const list = photos
-      .filter((p) => visitFilter === 'all' || p.visitId === visitFilter)
-      .sort((a, b) => (order.get(a.visitId) ?? 0) - (order.get(b.visitId) ?? 0) || a.sortOrder - b.sortOrder);
-    if (visitFilter === 'all' && place.coverPhotoId) {
-      const i = list.findIndex((p) => p.id === place.coverPhotoId);
-      if (i > 0) list.unshift(...list.splice(i, 1));
-    }
-    return list;
-  });
+  /** the slider: oldest photo first (the cover photo leads when all photos are shown) */
+  const shown = $derived(
+    orderPhotos(
+      photos.filter((p) => visitFilter === 'all' || p.visitId === visitFilter),
+      visits,
+      visitFilter === 'all' ? place.coverPhotoId : null,
+    ),
+  );
+  const visitsOldestFirst = $derived([...visits].reverse());
+  /** the Visits list, in the order chosen with the Oldest/Newest toggle (saved) */
+  const visitList = $derived(app.visitSort === 'asc' ? visitsOldestFirst : visits);
+  function flipSort() {
+    app.visitSort = app.visitSort === 'asc' ? 'desc' : 'asc';
+    saveSetting('visitSort');
+  }
+
+  async function togglePlan(planId: string) {
+    const plan = app.plans.find((p) => p.id === planId);
+    if (!plan) return;
+    const ids = plan.placeIds.includes(place.id) ? plan.placeIds.filter((x) => x !== place.id) : [...plan.placeIds, place.id];
+    await db.plans.update(planId, { placeIds: ids, updatedAt: Date.now() });
+  }
 
   /** Quick check-in: a visit dated today, the place marked visited, then straight to adding photos. */
   async function checkIn() {
@@ -83,7 +95,7 @@
   {#if visits.length > 1}
     <div class="chips">
       <button class="chip" class:on={visitFilter === 'all'} onclick={() => (visitFilter = 'all')}>All photos</button>
-      {#each visits as v (v.id)}
+      {#each visitsOldestFirst as v (v.id)}
         <button class="chip" class:on={visitFilter === v.id} onclick={() => (visitFilter = v.id)}>
           {formatDate(v.date)}
         </button>
@@ -125,14 +137,32 @@
     </div>
   {/if}
 
+  {#if app.plans.length}
+    <div class="lists">
+      <span class="muted small">On your day plans:</span>
+      {#each app.plans as pl (pl.id)}
+        <button class="chip" class:on={pl.placeIds.includes(place.id)} onclick={() => togglePlan(pl.id)}>
+          🚩 {pl.name}{pl.placeIds.includes(place.id) ? ' ✓' : ''}
+        </button>
+      {/each}
+    </div>
+  {/if}
+
   {#if place.link}
     <a class="link" href={place.link} target="_blank" rel="noopener"><Icon name="link" size={16} /> {place.link.replace(/^https?:\/\//, '')}</a>
   {/if}
 
-  <h3>Visits</h3>
+  <div class="vhead">
+    <h3>Visits</h3>
+    {#if visits.length > 1}
+      <button class="btn small" onclick={flipSort} aria-label="Change the order of the visits">
+        <Icon name="sort" size={15} /> {app.visitSort === 'asc' ? 'Oldest first' : 'Newest first'}
+      </button>
+    {/if}
+  </div>
   {#if visits.length}
     <ul class="visits">
-      {#each visits as v (v.id)}
+      {#each visitList as v (v.id)}
         <li>
           <button onclick={() => (app.visitEdit = { placeId: place.id, visitId: v.id })}>
             <Icon name="calendar" size={18} />
@@ -246,6 +276,12 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
+  }
+  .vhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
   .coords {
     margin-top: 16px;

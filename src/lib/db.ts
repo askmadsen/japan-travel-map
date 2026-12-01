@@ -43,8 +43,49 @@ export interface Photo {
 /** Remembers deletions so export/import can apply them on the other device. */
 export interface Deletion {
   id: string;
-  kind: 'place' | 'visit' | 'photo' | 'trip' | 'list' | 'plan';
+  kind: 'place' | 'visit' | 'photo' | 'trip' | 'list' | 'plan' | 'route' | 'routePhoto';
   deletedAt: number;
+}
+
+/** One piece of a daily route: a walk, a train ride or a hand-drawn indoor part. */
+export interface RoutePart {
+  mode: 'walk' | 'train' | 'indoor';
+  /** the path as an encoded polyline (precision 6) */
+  line: string;
+  /** e.g. the train line's name, or "36F" for an indoor part */
+  label?: string;
+  /** the train line's own colour */
+  color?: string;
+  /** station dots with names (train parts) */
+  stations?: { name: string; lat: number; lng: number }[];
+}
+
+/** A daily route (e.g. host family → school), drawn once and kept only as lines. Linked to a trip, no date. */
+export interface DailyRoute {
+  id: string;
+  name: string;
+  color: string;
+  notes: string;
+  tripId: string | null;
+  parts: RoutePart[];
+  updatedAt: number;
+}
+
+/** A photo on a daily route. Not a place and not a visit: it is only seen on its route. */
+export interface RoutePhoto {
+  id: string;
+  routeId: string;
+  blob: Blob;
+  thumb: Blob;
+  width: number;
+  height: number;
+  takenAt: string | null;
+  caption: string;
+  lat: number;
+  lng: number;
+  /** metres from the start of the route, where the photo sits on the line */
+  distanceAlongM: number;
+  updatedAt: number;
 }
 
 export interface OfflineRegion {
@@ -102,6 +143,8 @@ export const db = new Dexie('japan-travel-map') as Dexie & {
   trips: EntityTable<Trip, 'id'>;
   lists: EntityTable<PlaceList, 'id'>;
   plans: EntityTable<DayPlan, 'id'>;
+  routes: EntityTable<DailyRoute, 'id'>;
+  routePhotos: EntityTable<RoutePhoto, 'id'>;
 };
 
 db.version(1).stores({
@@ -117,6 +160,11 @@ db.version(2).stores({
   trips: 'id, from',
   lists: 'id',
   plans: 'id, date',
+});
+// version 3: daily routes and their photos (only adds tables)
+db.version(3).stores({
+  routes: 'id, tripId',
+  routePhotos: 'id, routeId, updatedAt',
 });
 
 export const uid = () => crypto.randomUUID();
@@ -166,6 +214,27 @@ export async function deleteOther(kind: 'trip' | 'list' | 'plan', id: string) {
   await db.transaction('rw', table, db.deletions, async () => {
     await db.deletions.put({ id, kind, deletedAt: Date.now() });
     await table.delete(id);
+  });
+}
+
+/** Deletes a daily route with its photos, and remembers the deletions for backups. */
+export async function deleteRoute(id: string) {
+  const now = Date.now();
+  await db.transaction('rw', db.routes, db.routePhotos, db.deletions, async () => {
+    const photos = await db.routePhotos.where('routeId').equals(id).primaryKeys();
+    await db.deletions.bulkPut([
+      { id, kind: 'route', deletedAt: now },
+      ...photos.map((p) => ({ id: p, kind: 'routePhoto' as const, deletedAt: now })),
+    ]);
+    await db.routePhotos.where('routeId').equals(id).delete();
+    await db.routes.delete(id);
+  });
+}
+
+export async function deleteRoutePhoto(id: string) {
+  await db.transaction('rw', db.routePhotos, db.deletions, async () => {
+    await db.deletions.put({ id, kind: 'routePhoto', deletedAt: Date.now() });
+    await db.routePhotos.delete(id);
   });
 }
 
