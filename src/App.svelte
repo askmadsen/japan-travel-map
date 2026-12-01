@@ -197,12 +197,13 @@
   }
   function setMode(m: Mode) {
     app.closeSheets();
+    app.minimisedMode = null;
     app.mode = m;
   }
 
   const bigSheet = $derived(!!(app.selectedId || app.draft || app.visitEdit || app.panel !== 'none'));
   const sheetOpen = $derived(
-    !!(app.selectedId || app.draft || app.visitEdit || app.panel !== 'none' || app.mode === 'overview' || app.mode === 'graph' || app.mode === 'routes' || app.selecting),
+    !!(app.selectedId || app.draft || app.visitEdit || app.panel !== 'none' || ((app.mode === 'overview' || app.mode === 'graph' || app.mode === 'routes') && !app.modePanelHidden) || app.selecting),
   );
 </script>
 
@@ -372,11 +373,11 @@
     <GuidePanel />
   {:else if app.panel === 'routes'}
     <RoutesPanel />
-  {:else if app.mode === 'overview'}
+  {:else if app.mode === 'overview' && !app.modePanelHidden}
     <OverviewPanel />
-  {:else if app.mode === 'graph'}
+  {:else if app.mode === 'graph' && !app.modePanelHidden}
     <GraphPanel />
-  {:else if app.mode === 'routes'}
+  {:else if app.mode === 'routes' && !app.modePanelHidden}
     <RoutesPanel />
   {/if}
 {/if}

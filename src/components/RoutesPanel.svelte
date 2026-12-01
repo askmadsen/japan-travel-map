@@ -376,7 +376,7 @@
     stopWaiting();
     if (app.routePhotoId) return (app.routePhotoId = null);
     if (building) return stopBuilding();
-    app.mode = 'map';
+    app.minimisedMode = 'routes';
     app.panel = 'none';
   }
   const draft = $derived(app.routeDraft);

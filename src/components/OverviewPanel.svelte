@@ -64,7 +64,7 @@
   const pct = (a: number, b: number) => `${Math.round((a / Math.max(b, 1)) * 100)}%`;
 </script>
 
-<Sheet onclose={() => (app.mode = 'map')} compact>
+<Sheet onclose={() => (app.minimisedMode = 'overview')} compact>
   {#snippet header()}
     <div class="head">
       <h2>Visited Japan</h2>

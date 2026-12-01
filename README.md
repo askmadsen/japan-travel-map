@@ -83,7 +83,15 @@ The first time, a short built-in guide opens. You can open it again any time und
 <tr>
 <td width="280" valign="top"><img src="docs/images/screen-numbered.png" width="260" alt="The main screen with numbered controls"></td>
 <td valign="top">
-<table><tr><th>#</th><th>Control</th><th>What it does</th></tr><tr><td valign="top"><b>1</b></td><td valign="top"><b>Search bar</b></td><td valign="top">Searches your own places (<a href="#6-search-and-filters">6</a>).</td></tr><tr><td valign="top"><b>2</b></td><td valign="top"><b>☰ menu</b></td><td valign="top">Everything else, listed below.</td></tr><tr><td valign="top"><b>3</b></td><td valign="top"><b>All / Visited / Want to go</b></td><td valign="top">Shows all pins, or only one kind (<a href="#6-search-and-filters">6</a>).</td></tr><tr><td valign="top"><b>4</b></td><td valign="top"><b>＋ and －</b></td><td valign="top">Zoom in and out. Pinch and scroll work too.</td></tr><tr><td valign="top"><b>5</b></td><td valign="top"><b>Compass</b></td><td valign="top">Turns the map back to north-up.</td></tr><tr><td valign="top"><b>6</b></td><td valign="top"><b>Frame</b></td><td valign="top">Shows all of Japan.</td></tr><tr><td valign="top"><b>7</b></td><td valign="top"><b>Target</b></td><td valign="top">Jumps to where you are (only inside Japan).</td></tr><tr><td valign="top"><b>8</b></td><td valign="top"><b>Mode switch</b></td><td valign="top"><b>Pins</b> · <b>Visited</b> (<a href="#7-visited-japan">7</a>) · <b>Trip graph</b> (<a href="#8-trip-graph">8</a>) · <b>Routes</b> (<a href="#9-daily-routes">9</a>, appears after your first route).</td></tr><tr><td valign="top"><b>9</b></td><td valign="top"><b>Red ＋</b></td><td valign="top">Adds a place (<a href="#4-adding-places">4</a>).</td></tr></table>
+<p><b>1</b>&nbsp; <b>Search bar</b>: Searches your own places (<a href="#6-search-and-filters">6</a>).</p>
+<p><b>2</b>&nbsp; <b>☰ menu</b>: Everything else, listed below.</p>
+<p><b>3</b>&nbsp; <b>All / Visited / Want to go</b>: Shows all pins, or only one kind (<a href="#6-search-and-filters">6</a>).</p>
+<p><b>4</b>&nbsp; <b>＋ and －</b>: Zoom in and out. Pinch and scroll work too.</p>
+<p><b>5</b>&nbsp; <b>Compass</b>: Turns the map back to north-up.</p>
+<p><b>6</b>&nbsp; <b>Frame</b>: Shows all of Japan.</p>
+<p><b>7</b>&nbsp; <b>Target</b>: Jumps to where you are (only inside Japan).</p>
+<p><b>8</b>&nbsp; <b>Mode switch</b>: <b>Pins</b> · <b>Visited</b> (<a href="#7-visited-japan">7</a>) · <b>Trip graph</b> (<a href="#8-trip-graph">8</a>) · <b>Routes</b> (<a href="#9-daily-routes">9</a>, appears after your first route). Closing a mode's panel only <b>minimises</b> it: the map keeps showing that mode, and tapping its tab again brings the panel back. Tap <b>Pins</b> to return to your pins.</p>
+<p><b>9</b>&nbsp; <b>Red ＋</b>: Adds a place (<a href="#4-adding-places">4</a>).</p>
 <p>Under the status buttons a <b>chip</b> appears while the map shows only one list (<a href="#12-lists">12</a>) or highlighted trips (<a href="#11-memories-trips-timeline-year-in-review-and-stamps">11</a>). Tap its name to open it, <b>✕</b> to clear it. The <b>ⓘ</b> at the bottom left shows the map credits.</p>
 <p>Only Japan is shown, from Hokkaido to Okinawa and the Ogasawara islands. Neighbouring countries are greyed out.</p>
 </td>
@@ -95,7 +103,12 @@ The first time, a short built-in guide opens. You can open it again any time und
 <td width="280" valign="top"><img src="docs/images/menu-numbered.png" width="260" alt="The menu with numbered groups"></td>
 <td valign="top">
 <p><b>The ☰ menu</b></p>
-<table><tr><th>#</th><th>Entry</th><th>Section</th></tr><tr><td valign="top"><b>1</b></td><td valign="top"><b>Guide</b>: the built-in tour</td><td valign="top"><a href="#1-get-the-app">1</a></td></tr><tr><td valign="top"><b>2</b></td><td valign="top"><b>Nearby</b>, <b>Day plans</b></td><td valign="top"><a href="#10-on-the-trip-nearby-check-in-and-day-plans">10</a></td></tr><tr><td valign="top"><b>3</b></td><td valign="top"><b>Trips</b>, <b>Timeline &amp; photos</b>, <b>Year in review</b>, <b>Stamp book</b>, <b>Daily routes</b></td><td valign="top"><a href="#11-memories-trips-timeline-year-in-review-and-stamps">11</a>, <a href="#9-daily-routes">9</a></td></tr><tr><td valign="top"><b>4</b></td><td valign="top"><b>Lists</b></td><td valign="top"><a href="#12-lists">12</a></td></tr><tr><td valign="top"><b>5</b></td><td valign="top"><b>Offline maps</b>, <b>Backup &amp; transfer</b>, <b>About &amp; storage</b></td><td valign="top"><a href="#13-offline-backup-and-moving-between-devices">13</a></td></tr><tr><td valign="top"><b>6</b></td><td valign="top"><b>Tint visited prefectures</b>: a faint red wash on visited prefectures in Pins mode</td><td valign="top"><a href="#3-the-map-zoom-levels-and-pins">3</a></td></tr></table>
+<p><b>1</b>&nbsp; <b>Guide</b>: the built-in tour → section <a href="#1-get-the-app">1</a></p>
+<p><b>2</b>&nbsp; <b>Nearby</b>, <b>Day plans</b> → section <a href="#10-on-the-trip-nearby-check-in-and-day-plans">10</a></p>
+<p><b>3</b>&nbsp; <b>Trips</b>, <b>Timeline &amp; photos</b>, <b>Year in review</b>, <b>Stamp book</b>, <b>Daily routes</b> → section <a href="#11-memories-trips-timeline-year-in-review-and-stamps">11</a>, <a href="#9-daily-routes">9</a></p>
+<p><b>4</b>&nbsp; <b>Lists</b> → section <a href="#12-lists">12</a></p>
+<p><b>5</b>&nbsp; <b>Offline maps</b>, <b>Backup &amp; transfer</b>, <b>About &amp; storage</b> → section <a href="#13-offline-backup-and-moving-between-devices">13</a></p>
+<p><b>6</b>&nbsp; <b>Tint visited prefectures</b>: a faint red wash on visited prefectures in Pins mode → section <a href="#3-the-map-zoom-levels-and-pins">3</a></p>
 </td>
 </tr>
 </table>
@@ -143,7 +156,10 @@ Tap the red **＋**. There are four ways to place a pin:
 <tr>
 <td width="280" valign="top"><img src="docs/images/add-menu.png" width="260" alt="The Add a place menu"></td>
 <td valign="top">
-<table><tr><th></th><th>Way</th><th>What happens</th></tr><tr><td valign="top"><b>①</b></td><td valign="top"><b>From a photo</b></td><td valign="top">The pin goes where the photo was taken. The photos become a visit.</td></tr><tr><td valign="top"><b>②</b></td><td valign="top"><b>Tap on the map</b></td><td valign="top">You choose the spot.</td></tr><tr><td valign="top"><b>③</b></td><td valign="top"><b>Use my location</b></td><td valign="top">The pin goes where you stand (inside Japan only).</td></tr><tr><td valign="top"><b>④</b></td><td valign="top"><b>Enter coordinates</b></td><td valign="top">You type or paste a position.</td></tr></table>
+<p><b>①</b>&nbsp; <b>From a photo</b>: The pin goes where the photo was taken. The photos become a visit.</p>
+<p><b>②</b>&nbsp; <b>Tap on the map</b>: You choose the spot.</p>
+<p><b>③</b>&nbsp; <b>Use my location</b>: The pin goes where you stand (inside Japan only).</p>
+<p><b>④</b>&nbsp; <b>Enter coordinates</b>: You type or paste a position.</p>
 <p>A fifth button, <b>From a photo, via Files</b>, does the same as ① but opens your phone's file browser instead of the photo picker (see the tip under ①).</p>
 </td>
 </tr>
@@ -212,7 +228,12 @@ If latitude and longitude look swapped, the app offers a one-tap **Swap them**. 
 <td width="280" valign="top"><img src="docs/images/place-card-numbered.png" width="260" alt="Place card with numbered parts"></td>
 <td valign="top">
 <p>Tap a pin to open its card.</p>
-<table><tr><th>#</th><th>Part</th><th>What it does</th></tr><tr><td valign="top"><b>1</b></td><td valign="top"><b>Photos</b></td><td valign="top">Swipe from the oldest visit to the newest (your cover photo first). A date label shows the visit. Tap for full screen with pinch-zoom.</td></tr><tr><td valign="top"><b>2</b></td><td valign="top"><b>Visit chips</b></td><td valign="top"><i>All photos</i>, or one visit at a time.</td></tr><tr><td valign="top"><b>3</b></td><td valign="top"><b>Google Maps</b></td><td valign="top">Opens directions.</td></tr><tr><td valign="top"><b>4</b></td><td valign="top"><b>Edit</b></td><td valign="top">Rename, change status, tags, notes or link, <b>move the pin</b>, or <b>delete</b> the place.</td></tr><tr><td valign="top"><b>5</b></td><td valign="top"><b>Newest / Oldest first</b></td><td valign="top">Flips the order of the visits. The app remembers it, and the Timeline uses it too.</td></tr><tr><td valign="top"><b>6</b></td><td valign="top"><b>A visit</b></td><td valign="top">Its date, note and number of photos. Tap to edit it.</td></tr></table>
+<p><b>1</b>&nbsp; <b>Photos</b>: Swipe from the oldest visit to the newest (your cover photo first). A date label shows the visit. Tap for full screen with pinch-zoom.</p>
+<p><b>2</b>&nbsp; <b>Visit chips</b>: <i>All photos</i>, or one visit at a time.</p>
+<p><b>3</b>&nbsp; <b>Google Maps</b>: Opens directions.</p>
+<p><b>4</b>&nbsp; <b>Edit</b>: Rename, change status, tags, notes or link, <b>move the pin</b>, or <b>delete</b> the place.</p>
+<p><b>5</b>&nbsp; <b>Newest / Oldest first</b>: Flips the order of the visits. The app remembers it, and the Timeline uses it too.</p>
+<p><b>6</b>&nbsp; <b>A visit</b>: Its date, note and number of photos. Tap to edit it.</p>
 <p>Further down the card: tags, notes, the link, and <b>On your lists</b> / <b>On your day plans</b> chips to add the place to one or take it off again (<a href="#12-lists">12</a>, <a href="#10-on-the-trip-nearby-check-in-and-day-plans">10</a>).</p>
 </td>
 </tr>
@@ -237,7 +258,12 @@ If latitude and longitude look swapped, the app offers a one-tap **Swap them**. 
 <td width="280" valign="top"><img src="docs/images/visit-form-numbered.png" width="260" alt="Visit form with numbered parts"></td>
 <td valign="top">
 <p>A place can have many visits, each with its own <b>date</b>, <b>note</b> and <b>photos</b>, so the photos from 2024 never mix with the ones from 2026. Tap <b>Add visit &amp; photos</b>.</p>
-<table><tr><th>#</th><th>Part</th><th>What it does</th></tr><tr><td valign="top"><b>1</b></td><td valign="top"><b>Date</b></td><td valign="top">Suggested from your photos.</td></tr><tr><td valign="top"><b>2</b></td><td valign="top"><b>Add photos</b></td><td valign="top">Pick from the gallery or take new ones with the camera. New photos are put in the order they were taken.</td></tr><tr><td valign="top"><b>3</b></td><td valign="top"><b>Sort by time taken</b></td><td valign="top">Puts them back in that order after you moved some.</td></tr><tr><td valign="top"><b>4</b></td><td valign="top"><b>★</b></td><td valign="top">Makes the photo the place's <b>cover</b>.</td></tr><tr><td valign="top"><b>5</b></td><td valign="top"><b>‹ ›</b></td><td valign="top">Moves the photo; the slider on the place card follows.</td></tr><tr><td valign="top"><b>6</b></td><td valign="top"><b>Caption</b></td><td valign="top">A line of text under the photo.</td></tr></table>
+<p><b>1</b>&nbsp; <b>Date</b>: Suggested from your photos.</p>
+<p><b>2</b>&nbsp; <b>Add photos</b>: Pick from the gallery or take new ones with the camera. New photos are put in the order they were taken.</p>
+<p><b>3</b>&nbsp; <b>Sort by time taken</b>: Puts them back in that order after you moved some.</p>
+<p><b>4</b>&nbsp; <b>★</b>: Makes the photo the place's <b>cover</b>.</p>
+<p><b>5</b>&nbsp; <b>‹ ›</b>: Moves the photo; the slider on the place card follows.</p>
+<p><b>6</b>&nbsp; <b>Caption</b>: A line of text under the photo.</p>
 <p>Adding a visit to a <i>want to go</i> place turns it into <i>visited</i>. <b>Delete visit</b> is at the bottom of the form.</p>
 </td>
 </tr>
@@ -490,7 +516,10 @@ Areas you have looked at stay cached for a while (about 4,000 tiles or 60 days).
 <td width="240" valign="top"><img src="docs/images/offline-kyoto.png" width="220" alt="Street map of Kyoto shown offline"></td>
 <td valign="top">
 <p><b>What to download</b> (sizes measured against the real map server, November 2026):</p>
-<table><tr><th>What</th><th>Detail</th><th>About</th></tr><tr><td valign="top"><b>All of Japan</b></td><td valign="top">overview</td><td valign="top"><b>15 MB</b>. Do this first.</td></tr><tr><td valign="top"><b>A region you will visit</b>, e.g. Kansai</td><td valign="top"><i>Streets (zoom 13)</i></td><td valign="top"><b>70–120 MB</b></td></tr><tr><td valign="top"><b>The city you will walk around</b></td><td valign="top"><i>Area currently on screen</i> at <i>Full detail (zoom 14)</i></td><td valign="top"><b>a few tens of MB</b></td></tr><tr><td valign="top"><b>A remote trip</b> (Okinawa, Hokkaido, Yakushima)</td><td valign="top"><i>Streets (zoom 13)</i></td><td valign="top"><b>60–170 MB</b></td></tr></table>
+<p><b>All of Japan</b>&nbsp; overview: <b>15 MB</b>. Do this first.</p>
+<p><b>A region you will visit</b>, e.g. Kansai&nbsp; <i>Streets (zoom 13)</i>: <b>70–120 MB</b></p>
+<p><b>The city you will walk around</b>&nbsp; <i>Area currently on screen</i> at <i>Full detail (zoom 14)</i>: <b>a few tens of MB</b></p>
+<p><b>A remote trip</b> (Okinawa, Hokkaido, Yakushima)&nbsp; <i>Streets (zoom 13)</i>: <b>60–170 MB</b></p>
 <p><b>A sensible set for Tokyo, Kyoto and Osaka:</b> <i>All of Japan</i> + <i>Kanto</i> and <i>Kansai</i> at <i>Streets</i> + the centre of your base city at <i>Full detail</i>, roughly <b>230–280 MB</b>. Cities are the expensive part, so the app's own estimate is a rough figure. Delete the regions after the trip if you need the space.</p>
 <p><b>Tested:</b> the picture on the right is central Kyoto after downloading it at street detail, with the browser switched <b>offline</b> and the app reloaded.</p>
 </td>

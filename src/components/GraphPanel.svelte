@@ -79,7 +79,7 @@
   }
 </script>
 
-<Sheet onclose={() => (node ? (app.graphNode = null) : (app.mode = 'map'))} compact>
+<Sheet onclose={() => (node ? (app.graphNode = null) : (app.minimisedMode = 'graph'))} compact>
   {#snippet header()}
     <div>
       {#if node}

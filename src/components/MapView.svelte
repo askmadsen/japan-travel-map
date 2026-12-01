@@ -76,11 +76,13 @@
         if (!node || app.mapTap) return;
         app.selectedId = null;
         app.panel = 'none';
+        app.minimisedMode = null;
         app.graphNode = node;
       });
       map.on('click', 'droute-photos', (e) => {
         const id = e.features?.[0]?.properties.id as string | undefined;
         if (!id || app.mapTap) return;
+        app.minimisedMode = null;
         app.routePhotoId = id;
       });
       for (const layer of ['pins', 'clusters', 'pref-bubbles', 'graph-nodes', 'droute-photos']) {
@@ -126,6 +128,7 @@
       const layer = app.overviewLevel === 'pref' ? 'ov-pref-fill' : 'ov-muni-fill';
       const f = map.queryRenderedFeatures(e.point, { layers: [layer] })[0];
       app.selectedId = null;
+      app.minimisedMode = null;
       app.selectedArea = f ? { level: app.overviewLevel, code: (app.overviewLevel === 'pref' ? f.properties.p : f.properties.c) as string } : null;
       return;
     }

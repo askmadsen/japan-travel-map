@@ -184,7 +184,10 @@
   function show(t: Topic) {
     setSetting('guideSeen', true);
     app.closeSheets();
-    if (t.show?.mode) app.mode = t.show.mode;
+    if (t.show?.mode) {
+      app.minimisedMode = null;
+      app.mode = t.show.mode;
+    }
     if (t.show?.panel) app.panel = t.show.panel;
   }
 </script>

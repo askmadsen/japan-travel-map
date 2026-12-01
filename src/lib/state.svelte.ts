@@ -85,6 +85,11 @@ class AppState {
   mapTap = $state<((pt: LatLng) => void) | null>(null);
   /** the route photo opened by tapping its pin */
   routePhotoId = $state<string | null>(null);
+  /** the mode whose panel is minimised: the mode stays on the map, only its panel is hidden (tap its tab to bring it back) */
+  minimisedMode = $state<Mode | null>(null);
+  get modePanelHidden() {
+    return this.minimisedMode === this.mode;
+  }
 
   panel = $state<Panel>('none');
   mode = $state<Mode>('map');

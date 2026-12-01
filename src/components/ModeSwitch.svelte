@@ -16,6 +16,7 @@
   const modes = $derived(MODES.filter((m) => m.id !== 'routes' || app.routes.length || app.mode === 'routes'));
 
   function setMode(m: Mode) {
+    app.minimisedMode = null;
     if (m === app.mode) return;
     app.closeSheets();
     app.routeDraft = null;

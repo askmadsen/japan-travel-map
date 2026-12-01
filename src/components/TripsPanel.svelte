@@ -139,7 +139,7 @@
     {#if openRoutes.length}
       <h3>Daily routes on this trip</h3>
       {#each openRoutes as r (r.id)}
-        <button class="sugg" onclick={() => { app.mode = 'routes'; app.panel = 'none'; app.hiddenRouteIds = app.hiddenRouteIds.filter((x) => x !== r.id); }}>
+        <button class="sugg" onclick={() => { app.minimisedMode = null; app.mode = 'routes'; app.panel = 'none'; app.hiddenRouteIds = app.hiddenRouteIds.filter((x) => x !== r.id); }}>
           <span><span class="dotc" style:background={r.color}></span> {r.name}</span><span class="muted small">{routeKm(r)} · {r.parts.length} part{r.parts.length === 1 ? '' : 's'} · tap to open in Routes</span>
         </button>
       {/each}
